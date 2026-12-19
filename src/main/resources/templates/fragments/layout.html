@@ -101,7 +101,7 @@
 
 <!-- ================= Product picture: photo if set, otherwise a drawing ================= -->
 <th:block th:fragment="art(p, size)">
-    <img th:if="${p.imageUrl != null}" th:src="${p.imageUrl}" th:alt="${p.fullName}" th:style="|max-height:${size}px|">
+    <img class="photo" loading="lazy" th:if="${p.imageUrl != null}" th:src="${p.imageUrl}" th:alt="${p.fullName}" th:style="|max-height:${size}px|">
     <th:block th:if="${p.imageUrl == null}" th:with="c=${@productArt.color(p)}">
         <svg th:if="${p.category.name() == 'SMARTPHONE'}" viewBox="0 0 120 200" th:style="|height:${size}px|" role="img" th:aria-label="${p.fullName}">
             <rect x="10" y="4" width="100" height="192" rx="18" th:attr="fill=${c}"/>

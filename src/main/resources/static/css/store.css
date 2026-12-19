@@ -407,3 +407,13 @@ a.kpi:hover { box-shadow: var(--shadow-hover); text-decoration: none; }
 .photo-controls input[type=file] { font-size: 13px; max-width: 100%; }
 /* uploaded photos have different sizes: keep them inside the card box */
 .card-media img, .product-gallery img, .cart-thumb img { width: 100%; object-fit: contain; }
+
+/* real product photos: fill the card instead of floating in the middle */
+.card-media { overflow: hidden; }
+.card-media img.photo { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none !important; object-fit: cover; transition: transform .3s; }
+.card:hover .card-media img.photo { transform: scale(1.04); }
+.card-media .card-badges { z-index: 1; }
+.product-gallery:has(img.photo) { padding: 0; overflow: hidden; }
+.product-gallery img.photo { width: 100%; height: 100%; max-height: 520px !important; object-fit: cover; border-radius: 20px; }
+.product-gallery .card-badges { z-index: 1; }
+.cart-thumb img.photo { width: 100%; height: 100%; max-height: none !important; object-fit: cover; }
