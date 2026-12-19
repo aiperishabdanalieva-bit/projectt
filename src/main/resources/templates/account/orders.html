@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('My orders')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('account')}"></th:block>
+
+<main class="container">
+    <div class="admin-head" style="margin-top:26px">
+        <div>
+            <h1 style="margin:0">My orders</h1>
+            <div class="muted" th:text="|${currentCustomer.name} · ${currentCustomer.phone} · ${currentCustomer.code}|"></div>
+        </div>
+        <form method="post" th:action="@{/logout}"><button class="btn btn-outline" type="submit">Sign out</button></form>
+    </div>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="empty" th:if="${orders.isEmpty()}">
+        <div class="big">📦</div>
+        <h2>No orders yet</h2>
+        <p class="muted">When you place an order it will appear here.</p>
+        <a class="btn" th:href="@{/catalog}">Start shopping</a>
+    </div>
+
+    <div class="table-wrap" th:unless="${orders.isEmpty()}">
+        <table class="table">
+            <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Delivery</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${orders}">
+                <td><b th:text="${o.code}"></b></td>
+                <td class="nowrap" th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                <td th:text="|${o.itemCount} pcs|"></td>
+                <td th:text="${o.deliveryOption.label}"></td>
+                <td class="nowrap"><b th:text="${@fmt.money(o.grandTotal)}"></b></td>
+                <td><span class="badge" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span></td>
+                <td><a class="btn btn-outline btn-sm" th:href="@{/account/orders/{id}(id=${o.id})}">Details</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

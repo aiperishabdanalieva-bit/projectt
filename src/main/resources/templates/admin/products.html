@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="admin-head">
+            <h1>Products <span class="muted" style="font-size:16px" th:text="|(${products.size()})|"></span></h1>
+            <div class="actions-inline">
+                <form method="post" th:action="@{/admin/products/import}" enctype="multipart/form-data" class="actions-inline">
+                    <input type="file" name="file" accept=".txt" required style="width:230px;flex-shrink:0;font-size:13px">
+                    <button class="btn btn-outline" type="submit">Import .txt</button>
+                </form>
+                <a class="btn btn-outline" th:href="@{/admin/products/export(sort=${sort})}">Export</a>
+                <a class="btn" th:href="@{/admin/products/new}">+ Add product</a>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+        <div class="alert alert-info" th:if="${importMessages != null and !importMessages.isEmpty()}">
+            Import report:
+            <ul><li th:each="m : ${importMessages}" th:text="${m}"></li></ul>
+        </div>
+
+        <form class="filters-bar" method="get" th:action="@{/admin/products}">
+            <input type="search" name="q" th:value="${q}" placeholder="Search by name, brand, ID">
+            <select name="category" data-autosubmit>
+                <option value="">All categories</option>
+                <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.title}" th:selected="${selectedCategory == c}"></option>
+            </select>
+            <select name="status" data-autosubmit>
+                <option value="">All statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${@fmt.label(s)}" th:selected="${selectedStatus == s}"></option>
+            </select>
+            <select name="sort" data-autosubmit>
+                <option value="id" th:selected="${sort == 'id'}">Sort: ID</option>
+                <option value="name" th:selected="${sort == 'name'}">Sort: name</option>
+                <option value="price_asc" th:selected="${sort == 'price_asc'}">Sort: price ↑</option>
+                <option value="price_desc" th:selected="${sort == 'price_desc'}">Sort: price ↓</option>
+                <option value="newest" th:selected="${sort == 'newest'}">Sort: newest</option>
+                <option value="quantity" th:selected="${sort == 'quantity'}">Sort: quantity</option>
+            </select>
+            <button class="btn" type="submit">Filter</button>
+            <a class="btn btn-ghost" th:href="@{/admin/products}">Reset</a>
+        </form>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th></th><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Discount</th><th>Final</th><th>Qty</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td><div class="thumb"><th:block th:replace="~{fragments/layout :: art(${p}, 38)}"></th:block></div></td>
+                    <td class="nowrap"><code th:text="${p.id}"></code></td>
+                    <td><b th:text="${p.fullName}"></b><div class="small muted" th:text="${p.keySpecs}"></div></td>
+                    <td th:text="${p.category.title}"></td>
+                    <td class="nowrap" th:text="${@fmt.money(p.price)}"></td>
+                    <td th:text="${p.discountPercent > 0} ? ${@fmt.percent(p.discountPercent)} : '—'"></td>
+                    <td class="nowrap"><b th:text="${@fmt.money(p.calculateTotalCost())}"></b></td>
+                    <td th:classappend="${p.quantity <= 3} ? 'stock-low'" th:text="${p.quantity}"></td>
+                    <td><span class="badge" th:classappend="|st-${@fmt.css(p.status)}|" th:text="${@fmt.label(p.status)}"></span></td>
+                    <td><a class="btn btn-outline btn-sm" th:href="@{/admin/products/{id}/edit(id=${p.id})}">Manage</a></td>
+                </tr>
+                <tr th:if="${products.isEmpty()}"><td colspan="10" class="muted" style="text-align:center;padding:30px">No products match the filter.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('cart')}"></th:block>
+
+<main class="container">
+    <div class="breadcrumbs"><a th:href="@{/cart}">Cart</a> / Checkout</div>
+    <h1 class="page-title">Checkout</h1>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <form class="layout-2" method="post" th:action="@{/checkout}" th:object="${form}" id="checkout"
+          th:attr="data-products=${cart.productsTotal},data-shipping=${cart.homeDeliveryFee}">
+        <div>
+            <div class="panel">
+                <h2>1. Customer</h2>
+                <p style="margin:0"><b th:text="${currentCustomer.name}"></b> · <span th:text="${currentCustomer.phone}"></span>
+                    · <span class="muted" th:text="${currentCustomer.code}"></span></p>
+            </div>
+
+            <div class="panel">
+                <h2>2. Delivery</h2>
+                <div class="option-cards">
+                    <label class="option-card">
+                        <input type="radio" th:field="*{deliveryOption}" value="PICKUP">
+                        <span><b>Pickup from store</b><span>Free · ready after the manager approves the order</span></span>
+                    </label>
+                    <label class="option-card">
+                        <input type="radio" th:field="*{deliveryOption}" value="HOME_DELIVERY">
+                        <span><b>Home delivery</b><span th:text="|${@fmt.money(cart.homeDeliveryFee)} for this order|"></span></span>
+                    </label>
+                </div>
+                <div class="field mt" id="address-field">
+                    <label for="deliveryAddress">Delivery address</label>
+                    <input type="text" th:field="*{deliveryAddress}" placeholder="City, street, house, apartment">
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>3. Payment by card</h2>
+                <div class="card-visual">
+                    <div class="card-chip"></div>
+                    <div class="card-number" id="cv-number">•••• •••• •••• ••••</div>
+                    <div class="card-row"><span id="cv-holder">CARDHOLDER NAME</span><span id="cv-exp">MM/YY</span></div>
+                </div>
+                <div class="field">
+                    <label for="cardNumber">Card number</label>
+                    <input type="text" th:field="*{cardNumber}" inputmode="numeric" autocomplete="cc-number"
+                           placeholder="1234 5678 9012 3456" maxlength="19" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="cardHolder">Cardholder name</label>
+                        <input type="text" th:field="*{cardHolder}" autocomplete="cc-name" placeholder="As on the card" required>
+                    </div>
+                    <div class="field">
+                        <label for="expiryDate">Expiry date</label>
+                        <input type="text" th:field="*{expiryDate}" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                </div>
+                <p class="hint">Demo store: no real money is charged. Only the last 4 digits of the card are saved.</p>
+            </div>
+        </div>
+
+        <div class="panel sticky">
+            <h3>Your order</h3>
+            <div class="summary-row" th:each="line : ${cart.lines}">
+                <span th:text="|${line.product.name} × ${line.quantity}|"></span>
+                <span class="nowrap" th:text="${@fmt.money(line.lineTotal())}"></span>
+            </div>
+            <div class="summary-row summary-total" style="font-size:15px;font-weight:600">
+                <span>Products</span><span th:text="${@fmt.money(cart.productsTotal)}"></span>
+            </div>
+            <div class="summary-row"><span>Delivery</span><span id="sum-shipping">Free</span></div>
+            <div class="summary-row summary-total"><span>Total to pay</span><span id="sum-total" th:text="${@fmt.money(cart.productsTotal)}"></span></div>
+            <button class="btn btn-lg btn-block mt" type="submit">Pay and place order</button>
+            <p class="hint">After payment the order waits for the manager's approval. You can cancel it until then.</p>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

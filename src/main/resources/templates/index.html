@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Electronics store')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('home')}"></th:block>
+
+<main class="container">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <section class="hero">
+        <div class="hero-text">
+            <span class="eyebrow">New season · Official warranty</span>
+            <h1>Tech that keeps up with you</h1>
+            <p>Smartphones, laptops and TVs from the brands you trust. Pay by card online and pick up today or get it delivered home.</p>
+            <a class="btn btn-yellow btn-lg" th:href="@{/catalog(inStock=true)}">Shop now</a>
+            <a class="btn btn-ghost btn-lg" style="color:#fff" th:href="@{/catalog(sort='discount')}">See deals →</a>
+        </div>
+        <div class="hero-art">
+            <svg viewBox="0 0 240 165" style="height:200px;margin-right:-40px">
+                <rect x="4" y="4" width="232" height="134" rx="7" fill="#111827"/>
+                <rect x="10" y="10" width="220" height="122" rx="2" fill="#7c3aed"/>
+                <circle cx="180" cy="45" r="18" fill="#fde68a" opacity=".9"/>
+                <path d="M10 132 L72 64 L118 112 L160 78 L230 132 Z" fill="#0b1220" opacity=".35"/>
+                <rect x="104" y="138" width="32" height="14" fill="#374151"/><rect x="70" y="152" width="100" height="7" rx="3.5" fill="#4b5563"/>
+            </svg>
+            <svg viewBox="0 0 120 200" style="height:190px;position:relative;z-index:2">
+                <rect x="10" y="4" width="100" height="192" rx="18" fill="#facc15"/>
+                <rect x="15" y="10" width="90" height="180" rx="13" fill="#0b1220"/>
+                <circle cx="60" cy="72" r="40" fill="#facc15" opacity=".75"/><circle cx="78" cy="150" r="26" fill="#fff" opacity=".1"/>
+                <rect x="47" y="16" width="26" height="8" rx="4" fill="#000"/>
+            </svg>
+        </div>
+    </section>
+
+    <div class="perks">
+        <div class="perk"><div class="perk-icon">🚚</div><div><b>Home delivery</b><span>Fee depends on the product size</span></div></div>
+        <div class="perk"><div class="perk-icon">🏬</div><div><b>Free pickup</b><span>Collect your order in the store</span></div></div>
+        <div class="perk"><div class="perk-icon">🛡️</div><div><b>Official warranty</b><span>12–24 months on every device</span></div></div>
+        <div class="perk"><div class="perk-icon">💳</div><div><b>Secure card payment</b><span>Refund if an order is cancelled</span></div></div>
+    </div>
+
+    <section class="section">
+        <div class="section-head"><h2>Shop by category</h2></div>
+        <div class="cat-tiles">
+            <a class="cat-tile" th:each="c : ${categories}" th:href="@{/catalog(category=${c.name()})}">
+                <div>
+                    <h3 th:text="${c.title}">Category</h3>
+                    <div class="muted" th:text="|${categoryCounts.get(c)} products in stock|"></div>
+                    <div class="go">Browse →</div>
+                </div>
+                <svg th:if="${c.name() == 'SMARTPHONE'}" viewBox="0 0 120 200" style="height:110px"><rect x="10" y="4" width="100" height="192" rx="18" fill="#3867d6"/><rect x="15" y="10" width="90" height="180" rx="13" fill="#0b1220"/><circle cx="60" cy="72" r="40" fill="#3867d6" opacity=".75"/><rect x="47" y="16" width="26" height="8" rx="4" fill="#000"/></svg>
+                <svg th:if="${c.name() == 'LAPTOP'}" viewBox="0 0 220 140" style="height:90px"><rect x="30" y="6" width="160" height="108" rx="9" fill="#1f2937"/><rect x="37" y="13" width="146" height="94" rx="3" fill="#0fb9b1"/><path d="M6 114 H214 L204 130 Q202 133 198 133 H22 Q18 133 16 130 Z" fill="#cbd5e1"/></svg>
+                <svg th:if="${c.name() == 'TELEVISION'}" viewBox="0 0 240 165" style="height:90px"><rect x="4" y="4" width="232" height="134" rx="7" fill="#111827"/><rect x="10" y="10" width="220" height="122" rx="2" fill="#fa8231"/><circle cx="180" cy="45" r="18" fill="#fde68a"/><rect x="70" y="148" width="100" height="7" rx="3.5" fill="#4b5563"/></svg>
+            </a>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!deals.isEmpty()}">
+        <div class="section-head">
+            <h2>🔥 Hot deals</h2>
+            <a th:href="@{/catalog(sort='discount')}">All deals →</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="p : ${deals}"><article th:replace="~{fragments/layout :: card(${p})}"></article></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <h2>New arrivals</h2>
+            <a th:href="@{/catalog(sort='newest')}">View all →</a>
+        </div>
+        <div class="grid">
+            <th:block th:each="p : ${newArrivals}"><article th:replace="~{fragments/layout :: card(${p})}"></article></th:block>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head"><h2>Popular brands</h2></div>
+        <div class="brands">
+            <a class="brand-chip" th:each="b : ${brands}" th:href="@{/catalog(brand=${b})}" th:text="${b}"></a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

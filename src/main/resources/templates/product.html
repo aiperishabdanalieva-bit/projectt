@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${product.fullName})}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('catalog')}"></th:block>
+
+<main class="container" th:with="p=${product}">
+    <div class="breadcrumbs">
+        <a th:href="@{/}">Home</a> /
+        <a th:href="@{/catalog(category=${p.category.name()})}" th:text="${p.category.title}"></a> /
+        <span th:text="${p.name}"></span>
+    </div>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="product-page">
+        <div class="product-gallery">
+            <div class="card-badges" style="top:18px;left:18px">
+                <span class="badge badge-sale" th:if="${p.discountPercent > 0}" th:text="|-${@fmt.percent(p.discountPercent)}|"></span>
+            </div>
+            <th:block th:replace="~{fragments/layout :: art(${p}, 340)}"></th:block>
+        </div>
+
+        <div class="product-info">
+            <div class="card-brand" th:text="${p.brand}"></div>
+            <h1 th:text="${p.name}">Name</h1>
+            <div class="product-meta">
+                <span th:text="|Code: ${p.id}|"></span>
+                <span class="badge" th:classappend="|st-${@fmt.css(p.status)}|" th:text="${@fmt.label(p.status)}"></span>
+                <span th:text="|Released ${p.releaseDate}|"></span>
+            </div>
+            <p th:if="${p.description != null}" th:text="${p.description}"></p>
+
+            <div class="buy-box">
+                <span class="price-old" th:if="${p.discountPercent > 0}" th:text="|${@fmt.money(p.price)}|"></span>
+                <div class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.calculateTotalCost())}">$0</div>
+                <div class="save" th:if="${p.discountPercent > 0}" th:text="|You save ${@fmt.money(p.price - p.discountedPrice)} (${@fmt.percent(p.discountPercent)})|"></div>
+                <div class="small muted" th:if="${p.category.name() == 'TELEVISION'}"
+                     th:text="|Includes freight delivery ${@fmt.money(p.calculateShippingCost())}|"></div>
+
+                <form th:if="${p.available}" method="post" th:action="@{/cart/add}" class="buy-row">
+                    <input type="hidden" name="productId" th:value="${p.id}">
+                    <input type="hidden" name="back" th:value="${currentUrl}">
+                    <div class="qty" data-qty>
+                        <button type="button" data-step="-1" aria-label="Less">−</button>
+                        <input type="number" name="quantity" value="1" min="1" th:max="${p.quantity}" aria-label="Quantity">
+                        <button type="button" data-step="1" aria-label="More">+</button>
+                    </div>
+                    <button class="btn btn-lg" type="submit" style="flex:1">Add to cart</button>
+                </form>
+                <div class="stock-note">
+                    <span class="stock-ok" th:if="${p.available and p.quantity > 3}" th:text="|● In stock: ${p.quantity} pcs|"></span>
+                    <span class="stock-low" th:if="${p.available and p.quantity <= 3}" th:text="|● Hurry up, only ${p.quantity} left|"></span>
+                </div>
+                <div class="alert alert-info" th:unless="${p.available}"
+                     th:text="${p.status.name() == 'ACCEPTANCE'} ? 'This product has just arrived and will be on sale soon.' : 'Sold out at the moment. Please check again later.'"></div>
+
+                <ul class="info-list">
+                    <li><span class="ico">🚚</span><span><b>Home delivery</b> · <span th:text="${p.shippingDetails}"></span>
+                        <span class="muted" th:text="|(${@fmt.money(p.calculateShippingCost())} per item)|"></span>
+                        <span th:if="${p.expressDeliveryAvailable}" class="badge st-in-stock">Express available</span></span></li>
+                    <li><span class="ico">🏬</span><span><b>Pickup from store</b> · free</span></li>
+                    <li><span class="ico">🛡️</span><span><b>Warranty</b> · <span th:text="${p.warranty}"></span></span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <section class="section tabs-2">
+        <div>
+            <h2>Specifications</h2>
+            <table class="specs">
+                <tr><th>Brand</th><td th:text="${p.brand}"></td></tr>
+                <tr><th>Model</th><td th:text="${p.name}"></td></tr>
+                <tr><th>Category</th><td th:text="${p.category.title}"></td></tr>
+                <th:block th:if="${p.category.name() == 'SMARTPHONE'}">
+                    <tr><th>Storage</th><td th:text="|${p.storageGb} GB|"></td></tr>
+                    <tr><th>Color</th><td th:text="${p.color}"></td></tr>
+                    <tr><th>Segment</th><td th:text="${p.priceSegment}"></td></tr>
+                    <tr><th>Price with a case</th><td th:text="${@fmt.money(p.priceWithCase)}"></td></tr>
+                </th:block>
+                <th:block th:if="${p.category.name() == 'LAPTOP'}">
+                    <tr><th>RAM</th><td th:text="|${p.ramGb} GB|"></td></tr>
+                    <tr><th>Dedicated GPU</th><td th:text="${p.hasGpu()} ? 'Yes' : 'No'"></td></tr>
+                    <tr><th>Gaming laptop</th><td th:text="${p.gamingLaptop} ? 'Yes' : 'No'"></td></tr>
+                    <tr><th>With software setup</th><td th:text="${@fmt.money(p.priceWithSoftwareSetup)}"></td></tr>
+                </th:block>
+                <th:block th:if="${p.category.name() == 'TELEVISION'}">
+                    <tr><th>Diagonal</th><td th:text="|${p.diagonalInch}″|"></td></tr>
+                    <tr><th>Panel</th><td th:text="${p.panelType}"></td></tr>
+                    <tr><th>Wall mount</th><td th:text="${@fmt.money(p.wallMountCost)}"></td></tr>
+                </th:block>
+                <tr><th>Release date</th><td th:text="${p.releaseDate}"></td></tr>
+                <tr><th>Warranty</th><td th:text="${p.warranty}"></td></tr>
+                <tr><th>Max discount</th><td th:text="${@fmt.percent(p.maxDiscount)}"></td></tr>
+            </table>
+        </div>
+        <div>
+            <h2>Price tag</h2>
+            <pre class="price-tag" th:text="${priceTag}"></pre>
+        </div>
+    </section>
+
+    <section class="section" th:if="${!related.isEmpty()}">
+        <div class="section-head"><h2>You may also like</h2></div>
+        <div class="grid">
+            <th:block th:each="r : ${related}"><article th:replace="~{fragments/layout :: card(${r})}"></article></th:block>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

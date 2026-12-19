@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Delivery queue')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="admin-head">
+            <h1>Delivery queue <span class="muted" style="font-size:16px" th:text="|(${queue.size()} waiting)|"></span></h1>
+            <form method="post" th:action="@{/admin/deliveries/next}" th:if="${!queue.isEmpty()}">
+                <button class="btn btn-green" type="submit">Accept the first in queue</button>
+            </form>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+        <p class="muted">Products with status <b>Acceptance</b> have arrived at the warehouse and wait to be checked, first in, first out.
+            An accepted product goes on sale (<b>In stock</b>), or becomes <b>Out of stock</b> if its quantity is 0.</p>
+
+        <div class="panel">
+            <div class="empty" style="box-shadow:none" th:if="${queue.isEmpty()}">
+                <div class="big">📭</div><h2>The delivery queue is empty</h2>
+                <p class="muted">Create a product with status Acceptance to see it here.</p>
+            </div>
+            <div class="queue-item" th:each="p, st : ${queue}" th:classappend="${st.first} ? 'first'">
+                <div class="queue-pos" th:text="${st.count}">1</div>
+                <div class="thumb" style="width:64px;height:54px;background:#f1f5f9;border-radius:10px;display:grid;place-items:center">
+                    <th:block th:replace="~{fragments/layout :: art(${p}, 46)}"></th:block>
+                </div>
+                <div style="flex:1">
+                    <b th:text="${p.fullName}"></b> <code class="small" th:text="${p.id}"></code>
+                    <div class="small muted" th:text="|${p.category.title} · ${p.keySpecs} · ${p.quantity} pcs · ${@fmt.money(p.price)}|"></div>
+                </div>
+                <a class="btn btn-ghost btn-sm" th:href="@{/admin/products/{id}/edit(id=${p.id})}">Edit</a>
+                <form method="post" th:action="@{/admin/deliveries/{id}/accept(id=${p.id})}">
+                    <button class="btn btn-sm" type="submit">Accept</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

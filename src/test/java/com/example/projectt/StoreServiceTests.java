@@ -1,0 +1,117 @@
+package com.example.projectt;
+
+import com.example.projectt.exception.BusinessRuleException;
+import com.example.projectt.exception.DuplicateCustomerException;
+import com.example.projectt.exception.InsufficientStockException;
+import com.example.projectt.exception.InvalidOrderStateException;
+import com.example.projectt.model.Customer;
+import com.example.projectt.model.DeliveryOption;
+import com.example.projectt.model.Order;
+import com.example.projectt.model.OrderStatus;
+import com.example.projectt.model.ProductStatus;
+import com.example.projectt.service.CustomerService;
+import com.example.projectt.service.OrderService;
+import com.example.projectt.service.ProductService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/** Business rules of the service layer, run against the seeded H2 database. Each test is rolled back. */
+@SpringBootTest
+@Transactional
+class StoreServiceTests {
+
+    private static final String CARD = "4111 1111 1111 1111";
+
+    @Autowired ProductService productService;
+    @Autowired OrderService orderService;
+    @Autowired CustomerService customerService;
+
+    private Customer newCustomer() {
+        return customerService.register("Test Customer", "+996 500 000001");
+    }
+
+    @Test
+    void placingAnOrderTakesGoodsFromStockAndAddsShipping() {
+        Customer c = newCustomer();
+        int before = productService.getById("SKU-1003").getQuantity();
+
+        Order order = orderService.createOrder(c.getId(), Map.of("SKU-1003", 2), DeliveryOption.HOME_DELIVERY,
+                "Bishkek", CARD, "Test", "12/30");
+
+        assertEquals(OrderStatus.PAID_WAITING_APPROVAL, order.getStatus());
+        assertEquals(before - 2, productService.getById("SKU-1003").getQuantity());
+        assertEquals(10.0, order.getShippingFee());           // 2 smartphones x $5
+        assertEquals("**** **** **** 1111", order.getCardMasked());
+    }
+
+    @Test
+    void rejectingAnOrderReturnsGoodsToStock() {
+        Customer c = newCustomer();
+        int qty = productService.getById("SKU-2002").getQuantity();
+        Order order = orderService.createOrder(c.getId(), Map.of("SKU-2002", qty), DeliveryOption.PICKUP,
+                null, CARD, "Test", "12/30");
+        assertEquals(ProductStatus.OUT_OF_STOCK, productService.getById("SKU-2002").getStatus());
+
+        orderService.rejectOrder(order.getId());
+
+        assertEquals(qty, productService.getById("SKU-2002").getQuantity());
+        assertEquals(ProductStatus.IN_STOCK, productService.getById("SKU-2002").getStatus());
+        assertThrows(InvalidOrderStateException.class, () -> orderService.approveOrder(order.getId()));
+    }
+
+    @Test
+    void cannotBuyMoreThanInStockOrProductsNotOnSale() {
+        Customer c = newCustomer();
+        assertThrows(InsufficientStockException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-2002", 999), DeliveryOption.PICKUP, null, CARD, "Test", "12/30"));
+        assertThrows(InsufficientStockException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-1004", 1), DeliveryOption.PICKUP, null, CARD, "Test", "12/30")); // ACCEPTANCE
+    }
+
+    @Test
+    void invalidCardOrMissingAddressIsRejected() {
+        Customer c = newCustomer();
+        assertThrows(IllegalArgumentException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, "1234", "Test", "12/30"));
+        assertThrows(BusinessRuleException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, CARD, "Test", "01/20")); // expired
+        assertThrows(IllegalArgumentException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-1001", 1), DeliveryOption.HOME_DELIVERY, " ", CARD, "Test", "12/30"));
+    }
+
+    @Test
+    void discountIsLimitedPerCategory() {
+        assertThrows(IllegalArgumentException.class, () -> productService.applyDiscount("SKU-1002", 11)); // phone max 10%
+        assertEquals(15.0, productService.applyDiscount("SKU-2001", 15).getDiscountPercent());           // laptop max 15%
+    }
+
+    @Test
+    void orderedProductCannotBeDeleted() {
+        Customer c = newCustomer();
+        orderService.createOrder(c.getId(), Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, CARD, "Test", "12/30");
+        assertThrows(BusinessRuleException.class, () -> productService.removeProduct("SKU-1001"));
+    }
+
+    @Test
+    void phoneNumberIsUniqueAndCanBeUsedToLogIn() {
+        Customer c = newCustomer();
+        assertThrows(DuplicateCustomerException.class, () -> newCustomer());
+        assertEquals(c.getId(), customerService.login("+996 500 000001").getId());
+        assertEquals(c.getId(), customerService.login(c.getCode()).getId());
+    }
+
+    @Test
+    void deliveryQueueAcceptsProductsInOrder() {
+        int waiting = productService.getDeliveryQueue().size();
+        var accepted = productService.receiveNextDelivery();
+        assertEquals(ProductStatus.IN_STOCK, accepted.getStatus());
+        assertEquals(waiting - 1, productService.getDeliveryQueue().size());
+    }
+}

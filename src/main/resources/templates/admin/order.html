@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${order.code})}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main" th:with="o=${order}">
+        <div class="breadcrumbs" style="margin-top:0"><a th:href="@{/admin/orders}">Orders</a> / <span th:text="${o.code}"></span></div>
+        <div class="admin-head" style="margin-top:8px">
+            <h1 th:text="|Order ${o.code}|">Order</h1>
+            <span class="badge" style="font-size:14px;padding:6px 14px" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="admin-grid">
+            <div class="panel">
+                <h3>Items</h3>
+                <table class="table">
+                    <thead><tr><th></th><th>Product</th><th>Qty</th><th>Unit price</th><th>Total</th></tr></thead>
+                    <tr th:each="i : ${o.items}">
+                        <td><div class="thumb"><th:block th:replace="~{fragments/layout :: art(${i.product}, 38)}"></th:block></div></td>
+                        <td><a th:href="@{/admin/products/{id}/edit(id=${i.product.id})}" th:text="${i.product.fullName}"></a>
+                            <div class="small muted" th:text="${i.product.id}"></div></td>
+                        <td th:text="${i.quantity}"></td>
+                        <td class="nowrap" th:text="${@fmt.money(i.unitPrice)}"></td>
+                        <td class="nowrap"><b th:text="${@fmt.money(i.lineTotal)}"></b></td>
+                    </tr>
+                </table>
+            </div>
+            <div>
+                <div class="panel">
+                    <h3>Customer</h3>
+                    <p style="margin:0"><a th:href="@{/admin/customers/{id}(id=${o.customer.id})}" th:text="${o.customer.name}"></a>
+                        · <span th:text="${o.customer.phone}"></span> · <span class="muted" th:text="${o.customer.code}"></span></p>
+                </div>
+                <div class="panel">
+                    <h3>Payment and delivery</h3>
+                    <div class="summary-row"><span>Placed</span><span th:text="${@fmt.dateTime(o.createdAt)}"></span></div>
+                    <div class="summary-row"><span>Delivery</span><span th:text="${o.deliveryOption.label}"></span></div>
+                    <div class="summary-row" th:if="${!o.deliveryAddress.isEmpty()}"><span>Address</span><span th:text="${o.deliveryAddress}"></span></div>
+                    <div class="summary-row"><span>Card</span><span th:text="|${o.cardMasked} (${o.cardHolder})|"></span></div>
+                    <div class="summary-row"><span>Products</span><span th:text="${@fmt.money(o.productsTotal)}"></span></div>
+                    <div class="summary-row"><span>Shipping fee</span><span th:text="${@fmt.money(o.shippingFee)}"></span></div>
+                    <div class="summary-row summary-total"><span>Paid</span><span th:text="${@fmt.money(o.grandTotal)}"></span></div>
+                </div>
+                <div class="panel" th:if="${o.waitingApproval}">
+                    <h3>Decision</h3>
+                    <p class="small muted" style="margin-top:0">Approve: card payment verified, goods handed over or shipped.<br>
+                        Reject: card payment refunded, goods return to stock.</p>
+                    <div class="actions-inline">
+                        <form method="post" th:action="@{/admin/orders/{id}/approve(id=${o.id})}"><button class="btn btn-green" type="submit">✓ Approve and complete</button></form>
+                        <form method="post" th:action="@{/admin/orders/{id}/reject(id=${o.id})}" onsubmit="return confirm('Reject this order and refund the payment?')">
+                            <button class="btn btn-red" type="submit">✕ Reject</button></form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('login')}"></th:block>
+
+<main class="container">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+    <div class="auth">
+        <form class="panel" method="post" th:action="@{/login}">
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in with your customer ID or phone number.</p>
+            <div class="alert alert-error" th:if="${loginError}" th:text="${loginError}"></div>
+            <input type="hidden" name="next" th:value="${next}">
+            <div class="field">
+                <label for="idOrPhone">Customer ID or phone</label>
+                <input type="text" id="idOrPhone" name="idOrPhone" th:value="${idOrPhone}" placeholder="CUST-1 or +996 555 111222" required>
+            </div>
+            <button class="btn btn-lg btn-block" type="submit">Sign in</button>
+            <p class="hint">Demo customers: <b>CUST-1</b> or <b>+996 555 111222</b></p>
+        </form>
+
+        <form class="panel" method="post" th:action="@{/register}">
+            <h2>New customer</h2>
+            <p class="muted">Register in a few seconds to place orders and follow them.</p>
+            <div class="alert alert-error" th:if="${registerError}" th:text="${registerError}"></div>
+            <input type="hidden" name="next" th:value="${next}">
+            <div class="field">
+                <label for="name">Your name</label>
+                <input type="text" id="name" name="name" th:value="${name}" required>
+            </div>
+            <div class="field">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" name="phone" th:value="${phone}" placeholder="+996 555 123456" required>
+            </div>
+            <button class="btn btn-yellow btn-lg btn-block" type="submit">Create account</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

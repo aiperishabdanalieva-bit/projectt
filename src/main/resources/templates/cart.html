@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Cart')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('cart')}"></th:block>
+
+<main class="container">
+    <h1 class="page-title">Shopping cart</h1>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="empty mt" th:if="${cart.empty}">
+        <div class="big">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p class="muted">Find something you like in the catalog.</p>
+        <a class="btn" th:href="@{/catalog}">Go to catalog</a>
+    </div>
+
+    <div class="layout-2" th:unless="${cart.empty}">
+        <div class="panel">
+            <div class="cart-line" th:each="line : ${cart.lines}" th:with="p=${line.product}">
+                <a class="cart-thumb" th:href="@{/product/{id}(id=${p.id})}">
+                    <th:block th:replace="~{fragments/layout :: art(${p}, 64)}"></th:block>
+                </a>
+                <div>
+                    <div class="card-brand" th:text="${p.brand}"></div>
+                    <a class="card-title" th:href="@{/product/{id}(id=${p.id})}" th:text="${p.name}"></a>
+                    <div class="small muted" th:text="${p.keySpecs}"></div>
+                    <div class="small" th:text="|${@fmt.money(line.unitPrice())} each|"></div>
+                    <div class="small stock-low" th:unless="${line.available}"
+                         th:text="${p.available} ? |Only ${p.quantity} left, please lower the quantity| : 'No longer available, please remove it'"></div>
+                </div>
+                <form method="post" th:action="@{/cart/update}">
+                    <input type="hidden" name="productId" th:value="${p.id}">
+                    <div class="qty" data-qty data-autosubmit-qty>
+                        <button type="button" data-step="-1" aria-label="Less">−</button>
+                        <input type="number" name="quantity" th:value="${line.quantity}" min="0" th:max="${p.quantity}" aria-label="Quantity">
+                        <button type="button" data-step="1" aria-label="More">+</button>
+                    </div>
+                </form>
+                <div class="price nowrap" style="font-size:18px" th:text="${@fmt.money(line.lineTotal())}"></div>
+                <form method="post" th:action="@{/cart/remove/{id}(id=${p.id})}">
+                    <button class="btn btn-ghost btn-sm" type="submit" title="Remove" aria-label="Remove">✕</button>
+                </form>
+            </div>
+            <form method="post" th:action="@{/cart/clear}" class="mt">
+                <button class="link-btn small" type="submit">Clear cart</button>
+            </form>
+        </div>
+
+        <div class="panel sticky">
+            <h3>Order summary</h3>
+            <div class="summary-row"><span th:text="|Items (${cart.itemCount})|"></span><span th:text="${@fmt.money(cart.productsTotal)}"></span></div>
+            <div class="summary-row muted"><span>Pickup from store</span><span>Free</span></div>
+            <div class="summary-row muted"><span>Home delivery</span><span th:text="|+ ${@fmt.money(cart.homeDeliveryFee)}|"></span></div>
+            <div class="summary-row summary-total"><span>Total</span><span th:text="${@fmt.money(cart.productsTotal)}"></span></div>
+            <a class="btn btn-lg btn-block mt" th:href="@{/checkout}" th:if="${cart.allAvailable}">Proceed to checkout</a>
+            <button class="btn btn-lg btn-block mt" disabled th:unless="${cart.allAvailable}">Fix the cart first</button>
+            <a class="btn btn-ghost btn-block" th:href="@{/catalog}" style="margin-top:6px">Continue shopping</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

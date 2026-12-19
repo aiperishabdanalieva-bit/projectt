@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="admin-head"><h1>Customers <span class="muted" style="font-size:16px" th:text="|(${customers.size()})|"></span></h1></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Registered</th><th>Orders</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td><code th:text="${c.code}"></code></td>
+                    <td><b th:text="${c.name}"></b></td>
+                    <td th:text="${c.phone}"></td>
+                    <td class="small" th:text="${@fmt.dateTime(c.createdAt)}"></td>
+                    <td th:text="${orderCounts.getOrDefault(c.id, 0)}"></td>
+                    <td><a class="btn btn-outline btn-sm" th:href="@{/admin/customers/{id}(id=${c.id})}">Orders</a></td>
+                </tr>
+                <tr th:if="${customers.isEmpty()}"><td colspan="6" class="muted" style="text-align:center;padding:30px">No customers yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

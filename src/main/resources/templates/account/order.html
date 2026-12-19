@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${order.code})}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('account')}"></th:block>
+
+<main class="container" th:with="o=${order}">
+    <div class="success-banner" th:if="${placed}">
+        <div class="big">✅</div>
+        <div>
+            <h2 style="margin:0 0 4px">Payment successful! Thank you for your order.</h2>
+            <div>Your order <b th:text="${o.code}"></b> has been submitted for the manager's approval.</div>
+        </div>
+    </div>
+
+    <div class="breadcrumbs"><a th:href="@{/account/orders}">My orders</a> / <span th:text="${o.code}"></span></div>
+    <div class="admin-head" style="margin-top:10px">
+        <h1 th:text="|Order ${o.code}|">Order</h1>
+        <span class="badge" style="font-size:14px;padding:6px 14px" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span>
+    </div>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="panel">
+        <div class="order-steps">
+            <div class="order-step done"><div class="dot">✓</div>Paid</div>
+            <div class="order-step" th:classappend="${o.status.name() != 'PAID_WAITING_APPROVAL'} ? 'done'">
+                <div class="dot" th:text="${o.status.name() == 'PAID_WAITING_APPROVAL'} ? '2' : '✓'">2</div>Reviewed by manager</div>
+            <div class="order-step"
+                 th:classappend="${o.status.name() == 'COMPLETED'} ? 'done' : (${o.status.name() == 'REJECTED' or o.status.name() == 'CANCELLED'} ? 'fail')">
+                <div class="dot" th:text="${o.status.name() == 'COMPLETED'} ? '✓' : (${o.status.name() == 'REJECTED' or o.status.name() == 'CANCELLED'} ? '✕' : '3')">3</div>
+                <span th:text="${o.status.name() == 'REJECTED'} ? 'Rejected, refunded' : (${o.status.name() == 'CANCELLED'} ? 'Cancelled, refunded' : (${o.deliveryOption.name() == 'PICKUP'} ? 'Handed over' : 'Shipped'))"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-2">
+        <div class="panel">
+            <h3>Items</h3>
+            <div class="cart-line" style="grid-template-columns:90px 1fr auto" th:each="item : ${o.items}" th:with="p=${item.product}">
+                <a class="cart-thumb" th:href="@{/product/{id}(id=${p.id})}"><th:block th:replace="~{fragments/layout :: art(${p}, 64)}"></th:block></a>
+                <div>
+                    <div class="card-brand" th:text="${p.brand}"></div>
+                    <b th:text="${p.name}"></b>
+                    <div class="small muted" th:text="|${item.quantity} × ${@fmt.money(item.unitPrice)}|"></div>
+                </div>
+                <b class="nowrap" th:text="${@fmt.money(item.lineTotal)}"></b>
+            </div>
+        </div>
+        <div>
+            <div class="panel">
+                <h3>Summary</h3>
+                <div class="summary-row"><span>Placed</span><span th:text="${@fmt.dateTime(o.createdAt)}"></span></div>
+                <div class="summary-row"><span>Delivery</span><span th:text="${o.deliveryOption.label}"></span></div>
+                <div class="summary-row" th:if="${!o.deliveryAddress.isEmpty()}"><span>Address</span><span th:text="${o.deliveryAddress}"></span></div>
+                <div class="summary-row"><span>Payment</span><span th:text="${o.cardMasked}"></span></div>
+                <div class="summary-row"><span>Products</span><span th:text="${@fmt.money(o.productsTotal)}"></span></div>
+                <div class="summary-row"><span>Shipping</span><span th:text="${@fmt.money(o.shippingFee)}"></span></div>
+                <div class="summary-row summary-total"><span>Paid</span><span th:text="${@fmt.money(o.grandTotal)}"></span></div>
+            </div>
+            <form class="panel" method="post" th:action="@{/account/orders/{id}/cancel(id=${o.id})}" th:if="${o.waitingApproval}"
+                  onsubmit="return confirm('Cancel this order? The payment will be refunded.')">
+                <p class="small muted" style="margin-top:0">Changed your mind? You can cancel until the manager approves the order.</p>
+                <button class="btn btn-outline btn-block" type="submit">Cancel order</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

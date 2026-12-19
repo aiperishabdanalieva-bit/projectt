@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Orders')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="admin-head">
+            <h1>Orders</h1>
+            <div class="actions-inline" th:if="${nextOrder != null}">
+                <span class="muted small" th:text="|Next in queue: ${nextOrder.code} (${nextOrder.customer.name}, ${@fmt.money(nextOrder.grandTotal)})|"></span>
+                <form method="post" th:action="@{/admin/orders/next(accept=true)}"><button class="btn btn-green btn-sm" type="submit">✓ Approve next</button></form>
+                <form method="post" th:action="@{/admin/orders/next(accept=false)}"><button class="btn btn-red btn-sm" type="submit">✕ Reject next</button></form>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="pill-tabs">
+            <a th:href="@{/admin/orders}" th:classappend="${selectedStatus == null} ? 'active'">All</a>
+            <a th:each="s : ${statuses}" th:href="@{/admin/orders(status=${s.name()})}"
+               th:classappend="${selectedStatus == s} ? 'active'" th:text="|${@fmt.label(s)} (${counts.get(s)})|"></a>
+        </div>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Delivery</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td><b th:text="${o.code}"></b></td>
+                    <td class="nowrap small" th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                    <td><a th:href="@{/admin/customers/{id}(id=${o.customer.id})}" th:text="${o.customer.name}"></a>
+                        <div class="small muted" th:text="${o.customer.phone}"></div></td>
+                    <td th:text="|${o.itemCount} pcs|"></td>
+                    <td th:text="${o.deliveryOption.label}"></td>
+                    <td class="nowrap"><b th:text="${@fmt.money(o.grandTotal)}"></b></td>
+                    <td><span class="badge" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span></td>
+                    <td><a class="btn btn-outline btn-sm" th:href="@{/admin/orders/{id}(id=${o.id})}">Open</a></td>
+                </tr>
+                <tr th:if="${orders.isEmpty()}"><td colspan="8" class="muted" style="text-align:center;padding:30px">No orders here yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${customer.name})}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="breadcrumbs" style="margin-top:0"><a th:href="@{/admin/customers}">Customers</a> / <span th:text="${customer.code}"></span></div>
+        <div class="admin-head" style="margin-top:8px">
+            <div>
+                <h1 th:text="${customer.name}">Customer</h1>
+                <div class="muted" th:text="|${customer.code} · ${customer.phone} · registered ${@fmt.dateTime(customer.createdAt)}|"></div>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${orders}">
+                    <td><b th:text="${o.code}"></b></td>
+                    <td class="small" th:text="${@fmt.dateTime(o.createdAt)}"></td>
+                    <td th:text="|${o.itemCount} pcs|"></td>
+                    <td><b th:text="${@fmt.money(o.grandTotal)}"></b></td>
+                    <td><span class="badge" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span></td>
+                    <td><a class="btn btn-outline btn-sm" th:href="@{/admin/orders/{id}(id=${o.id})}">Open</a></td>
+                </tr>
+                <tr th:if="${orders.isEmpty()}"><td colspan="6" class="muted" style="text-align:center;padding:30px">This customer has no orders yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="admin-head">
+            <h1>Dashboard</h1>
+            <div class="actions-inline">
+                <a class="btn btn-outline" th:href="@{/admin/deliveries}">Receive deliveries</a>
+                <a class="btn" th:href="@{/admin/products/new}">+ Add product</a>
+            </div>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="kpis">
+            <div class="kpi accent">
+                <div class="label">Revenue (completed orders)</div>
+                <div class="value" th:text="${@fmt.money(stats.revenue)}">$0</div>
+                <div class="sub" th:text="|${orderCounts.get(T(com.example.projectt.model.OrderStatus).COMPLETED)} completed orders|"></div>
+            </div>
+            <a class="kpi" th:href="@{/admin/orders(status='PAID_WAITING_APPROVAL')}">
+                <div class="label">Waiting for approval</div>
+                <div class="value" th:text="${stats.waitingOrders}">0</div>
+                <div class="sub" th:text="|of ${stats.orderCount} orders in total|"></div>
+            </a>
+            <a class="kpi" th:href="@{/admin/products}">
+                <div class="label">Products in stock</div>
+                <div class="value" th:text="${stats.inStockCount}">0</div>
+                <div class="sub" th:text="|of ${stats.productCount} products · ${stats.waitingDeliveries} in delivery queue|"></div>
+            </a>
+            <a class="kpi" th:href="@{/admin/customers}">
+                <div class="label">Customers</div>
+                <div class="value" th:text="${stats.customerCount}">0</div>
+                <div class="sub">registered in the store</div>
+            </a>
+        </div>
+
+        <div class="admin-grid">
+            <div>
+                <div class="panel">
+                    <div class="section-head"><h3 style="margin:0">Next order in the queue</h3><a th:href="@{/admin/orders}">All orders →</a></div>
+                    <p class="muted" th:if="${nextOrder == null}">No orders are waiting. 🎉</p>
+                    <div th:if="${nextOrder != null}" th:with="o=${nextOrder}">
+                        <p style="margin-top:0"><b th:text="${o.code}"></b> · <span th:text="${o.customer.name}"></span>
+                            · <span th:text="${o.deliveryOption.label}"></span> · <b th:text="${@fmt.money(o.grandTotal)}"></b></p>
+                        <div class="small muted mb">
+                            <span th:each="i, st : ${o.items}" th:text="|${i.product.name} × ${i.quantity}${st.last ? '' : ', '}|"></span>
+                        </div>
+                        <div class="actions-inline">
+                            <form method="post" th:action="@{/admin/orders/next(accept=true)}"><button class="btn btn-green" type="submit">✓ Approve</button></form>
+                            <form method="post" th:action="@{/admin/orders/next(accept=false)}"><button class="btn btn-red" type="submit">✕ Reject</button></form>
+                            <a class="btn btn-outline" th:href="@{/admin/orders/{id}(id=${o.id})}">Details</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Recent orders</h3>
+                    <p class="muted" th:if="${recentOrders.isEmpty()}">No orders yet.</p>
+                    <table class="table" th:unless="${recentOrders.isEmpty()}">
+                        <tr th:each="o : ${recentOrders}">
+                            <td><a th:href="@{/admin/orders/{id}(id=${o.id})}" th:text="${o.code}"></a></td>
+                            <td th:text="${o.customer.name}"></td>
+                            <td class="nowrap" th:text="${@fmt.money(o.grandTotal)}"></td>
+                            <td><span class="badge" th:classappend="|st-${@fmt.css(o.status)}|" th:text="${@fmt.label(o.status)}"></span></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <h3>Price statistics by category</h3>
+                    <table class="table">
+                        <thead><tr><th>Category</th><th>Count</th><th>Min</th><th>Avg</th><th>Max</th></tr></thead>
+                        <tr th:each="s : ${categoryStats}">
+                            <td th:text="${s.category().title}"></td>
+                            <td th:text="${s.count()}"></td>
+                            <td th:text="${s.count() > 0} ? ${@fmt.money(s.minPrice())} : '—'"></td>
+                            <td th:text="${s.count() > 0} ? ${@fmt.money(s.avgPrice())} : '—'"></td>
+                            <td th:text="${s.count() > 0} ? ${@fmt.money(s.maxPrice())} : '—'"></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="panel">
+                    <h3>Products by status</h3>
+                    <div class="stat-row" th:each="e : ${productCounts}">
+                        <span><span class="badge" th:classappend="|st-${@fmt.css(e.key)}|" th:text="${@fmt.label(e.key)}"></span></span>
+                        <div class="bar"><span th:style="|width:${stats.productCount > 0 ? e.value * 100 / stats.productCount : 0}%|"></span></div>
+                        <b class="right" th:text="${e.value}"></b>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>Low stock (≤ 3)</h3>
+                    <p class="muted" th:if="${lowStock.isEmpty()}">Everything is well stocked.</p>
+                    <div class="summary-row" th:each="p : ${lowStock}">
+                        <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" th:text="${p.fullName}"></a>
+                        <span class="stock-low" th:text="|${p.quantity} left|"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

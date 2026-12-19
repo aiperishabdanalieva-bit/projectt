@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<aside class="admin-side" th:fragment="side">
+    <a class="logo" th:href="@{/admin}"><span class="logo-mark">⚡</span><span>ElectroHub<small>ADMIN PANEL</small></span></a>
+    <nav class="admin-nav">
+        <a th:href="@{/admin}" th:classappend="${activePage == 'dashboard'} ? 'active'"><span class="ico">📊</span>Dashboard</a>
+        <a th:href="@{/admin/orders}" th:classappend="${activePage == 'orders'} ? 'active'"><span class="ico">🧾</span>Orders</a>
+        <a th:href="@{/admin/products}" th:classappend="${activePage == 'products'} ? 'active'"><span class="ico">📦</span>Products</a>
+        <a th:href="@{/admin/deliveries}" th:classappend="${activePage == 'deliveries'} ? 'active'"><span class="ico">🚚</span>Delivery queue</a>
+        <a th:href="@{/admin/customers}" th:classappend="${activePage == 'customers'} ? 'active'"><span class="ico">👥</span>Customers</a>
+        <a th:href="@{/admin/products/new}"><span class="ico">➕</span>Add product</a>
+    </nav>
+    <div class="bottom">
+        <a th:href="@{/}" target="_blank">↗ Open the store</a>
+        <form method="post" th:action="@{/admin/logout}"><button class="link-btn" type="submit" style="color:#94a3b8;padding:6px 12px">⎋ Log out</button></form>
+    </div>
+</aside>
+</body>
+</html>

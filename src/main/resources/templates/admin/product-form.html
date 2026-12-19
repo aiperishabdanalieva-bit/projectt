@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Edit product' : 'New product')}"></head>
+<body>
+<div class="admin">
+    <aside th:replace="~{admin/layout :: side}"></aside>
+    <main class="admin-main">
+        <div class="breadcrumbs" style="margin-top:0"><a th:href="@{/admin/products}">Products</a> / <span th:text="${editing} ? ${form.id} : 'New'"></span></div>
+        <div class="admin-head" style="margin-top:8px">
+            <h1 th:text="${editing} ? |Edit ${form.name}| : 'New product'">Product</h1>
+            <a class="btn btn-outline" th:if="${editing}" th:href="@{/product/{id}(id=${form.id})}" target="_blank">View in store ↗</a>
+        </div>
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="admin-grid">
+            <form class="panel" method="post" th:object="${form}"
+                  th:action="${editing} ? @{/admin/products/{id}(id=${form.id})} : @{/admin/products}">
+                <h3>Category</h3>
+                <div class="type-switch" th:classappend="${editing} ? 'locked'" data-type-switch>
+                    <label th:each="c : ${categories}">
+                        <input type="radio" th:field="*{category}" th:value="${c.name()}" th:disabled="${editing and form.category != c}">
+                        <span th:text="${c.title}"></span>
+                    </label>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="id">Product ID (SKU)</label>
+                        <input type="text" th:field="*{id}" placeholder="SKU-1020" th:readonly="${editing}" required>
+                    </div>
+                    <div class="field">
+                        <label for="brand">Brand</label>
+                        <input type="text" th:field="*{brand}" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input type="text" th:field="*{name}" required>
+                </div>
+                <div class="field-row-3">
+                    <div class="field">
+                        <label for="price">Price, $</label>
+                        <input type="number" step="0.01" min="0" th:field="*{price}" required>
+                    </div>
+                    <div class="field">
+                        <label for="discountPercent">Discount, %</label>
+                        <input type="number" step="0.5" min="0" th:field="*{discountPercent}">
+                        <div class="hint">Max: phones 10%, laptops 15%, TVs 25%</div>
+                    </div>
+                    <div class="field">
+                        <label for="quantity">Quantity</label>
+                        <input type="number" min="0" th:field="*{quantity}" required>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="releaseDate">Release date</label>
+                        <input type="date" th:field="*{releaseDate}" required>
+                    </div>
+                    <div class="field">
+                        <label for="status">Status</label>
+                        <select th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${@fmt.label(s)}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div data-type="SMARTPHONE" class="field-row">
+                    <div class="field"><label for="storageGb">Storage, GB</label><input type="number" min="1" th:field="*{storageGb}"></div>
+                    <div class="field"><label for="color">Color</label><input type="text" th:field="*{color}" placeholder="Black"></div>
+                </div>
+                <div data-type="LAPTOP" class="field-row">
+                    <div class="field"><label for="ramGb">RAM, GB</label><input type="number" min="1" th:field="*{ramGb}"></div>
+                    <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" th:field="*{hasGpu}"> Dedicated GPU</label></div>
+                </div>
+                <div data-type="TELEVISION" class="field-row">
+                    <div class="field"><label for="diagonalInch">Diagonal, inches</label><input type="number" min="19" max="120" th:field="*{diagonalInch}"></div>
+                    <div class="field"><label for="panelType">Panel</label>
+                        <select th:field="*{panelType}">
+                            <option value="LED">LED</option><option value="QLED">QLED</option><option value="OLED">OLED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea th:field="*{description}" placeholder="Shown on the product page"></textarea>
+                </div>
+                <div class="field">
+                    <label for="imageUrl">Image URL (optional)</label>
+                    <input type="url" th:field="*{imageUrl}" placeholder="https://… leave empty to use the drawn picture">
+                </div>
+                <button class="btn btn-lg" type="submit" th:text="${editing} ? 'Save changes' : 'Create product'">Save</button>
+                <a class="btn btn-ghost btn-lg" th:href="@{/admin/products}">Cancel</a>
+            </form>
+
+            <div th:if="${editing}" th:with="p=${product}">
+                <div class="panel" style="text-align:center">
+                    <th:block th:replace="~{fragments/layout :: art(${p}, 150)}"></th:block>
+                    <div class="price mt" th:text="${@fmt.money(p.calculateTotalCost())}"></div>
+                    <span class="badge" th:classappend="|st-${@fmt.css(p.status)}|" th:text="${@fmt.label(p.status)}"></span>
+                    <span class="badge" th:text="|${p.quantity} pcs|"></span>
+                </div>
+                <div class="panel">
+                    <h3>Quick actions</h3>
+                    <div class="field">
+                        <label>Add stock (new delivery)</label>
+                        <form class="actions-inline" method="post" th:action="@{/admin/products/{id}/restock(id=${p.id})}">
+                            <input type="number" name="amount" min="1" value="5" required>
+                            <button class="btn btn-sm" type="submit">Add units</button>
+                        </form>
+                    </div>
+                    <div class="field">
+                        <label th:text="|Apply discount (max ${@fmt.percent(p.maxDiscount)})|">Discount</label>
+                        <form class="actions-inline" method="post" th:action="@{/admin/products/{id}/discount(id=${p.id})}">
+                            <input type="number" name="percent" min="0" th:max="${p.maxDiscount}" step="0.5" th:value="${p.discountPercent}" required>
+                            <button class="btn btn-sm" type="submit">Apply</button>
+                        </form>
+                    </div>
+                    <div class="field">
+                        <label>Change status</label>
+                        <form class="actions-inline" method="post" th:action="@{/admin/products/{id}/status(id=${p.id})}">
+                            <select name="status" style="width:auto">
+                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${@fmt.label(s)}" th:selected="${p.status == s}"></option>
+                            </select>
+                            <button class="btn btn-sm" type="submit">Set</button>
+                        </form>
+                    </div>
+                    <form method="post" th:action="@{/admin/products/{id}/delete(id=${p.id})}"
+                          onsubmit="return confirm('Delete this product permanently?')">
+                        <button class="btn btn-red btn-sm" type="submit">Delete product</button>
+                        <div class="hint">Products that were already ordered cannot be deleted. Set them to Discontinued.</div>
+                    </form>
+                </div>
+            </div>
+            <div th:unless="${editing}" class="panel">
+                <h3>Tips</h3>
+                <ul class="small muted" style="padding-left:18px;margin:0">
+                    <li>New deliveries usually start with status <b>Acceptance</b>, then you accept them in the <a th:href="@{/admin/deliveries}">delivery queue</a>.</li>
+                    <li>A product with quantity 0 cannot be <b>In stock</b>, it becomes <b>Out of stock</b>.</li>
+                    <li>The ID is converted to upper case and must be unique.</li>
+                    <li>You can also import many products from a <code>products.txt</code> file.</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

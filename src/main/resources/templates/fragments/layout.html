@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ElectroHub'">ElectroHub</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23facc15'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%230f172a'/%3E%3C/svg%3E">
+    <link rel="stylesheet" th:href="@{/css/store.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- ================= Header ================= -->
+<th:block th:fragment="header(active)">
+    <div class="topbar">
+        <div class="container">
+            <span>⚡ Free pickup from the store · Home delivery for every order</span>
+            <div class="links">
+                <a th:href="@{/catalog(inStock=true)}">In stock</a>
+                <a th:href="@{/catalog(sort='discount')}">Deals</a>
+                <a th:href="@{/admin}">Admin panel</a>
+            </div>
+        </div>
+    </div>
+    <header class="header">
+        <div class="container">
+            <a class="logo" th:href="@{/}">
+                <span class="logo-mark">⚡</span>
+                <span>ElectroHub<small>ELECTRONICS STORE</small></span>
+            </a>
+
+            <form class="search" th:action="@{/catalog}" method="get">
+                <select name="category" aria-label="Category">
+                    <option value="">All</option>
+                    <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.title}"
+                            th:selected="${selectedCategory != null and selectedCategory == c}"></option>
+                </select>
+                <input type="search" name="q" th:value="${q}" placeholder="Search phones, laptops, TVs…" aria-label="Search">
+                <button type="submit">Search</button>
+            </form>
+
+            <div class="header-actions">
+                <a class="header-action" th:href="${currentCustomer != null} ? @{/account/orders} : @{/login}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                    <span class="label" th:if="${currentCustomer == null}"><small>Hello, guest</small>Sign in</span>
+                    <span class="label" th:if="${currentCustomer != null}"><small th:text="|Hello, ${currentCustomer.name}|">Hello</small>My orders</span>
+                </a>
+                <a class="header-action" th:href="@{/cart}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+                    <span class="cart-count" th:if="${cartCount > 0}" th:text="${cartCount}">0</span>
+                    <span class="label"><small>Your</small>Cart</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    <nav class="nav">
+        <div class="container">
+            <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
+            <a th:href="@{/catalog}" th:classappend="${active == 'catalog' and selectedCategory == null} ? 'active'">All products</a>
+            <a th:each="c : ${categories}" th:href="@{/catalog(category=${c.name()})}" th:text="${c.title}"
+               th:classappend="${selectedCategory != null and selectedCategory == c} ? 'active'"></a>
+            <a class="deals" th:href="@{/catalog(sort='discount')}">🔥 Deals</a>
+            <a th:href="@{/catalog(sort='newest')}">New arrivals</a>
+        </div>
+    </nav>
+</th:block>
+
+<!-- ================= Flash messages ================= -->
+<th:block th:fragment="flash">
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+</th:block>
+
+<!-- ================= Footer ================= -->
+<footer class="footer" th:fragment="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a class="logo" th:href="@{/}" style="margin-bottom:12px"><span class="logo-mark">⚡</span><span>ElectroHub</span></a>
+                <p>Smartphones, laptops and TVs with official warranty. Pay by card online, pick up in the store or get home delivery.</p>
+            </div>
+            <div>
+                <h4>Catalog</h4>
+                <a th:each="c : ${categories}" th:href="@{/catalog(category=${c.name()})}" th:text="${c.title}"></a>
+            </div>
+            <div>
+                <h4>Customers</h4>
+                <a th:href="@{/login}">Sign in / Register</a>
+                <a th:href="@{/account/orders}">My orders</a>
+                <a th:href="@{/cart}">Cart</a>
+            </div>
+            <div>
+                <h4>Store</h4>
+                <a th:href="@{/admin}">Admin panel</a>
+                <a th:href="@{/api/products}">REST API</a>
+            </div>
+        </div>
+        <div class="copy">© 2026 ElectroHub · Final project (Spring Boot, JdbcTemplate, Thymeleaf)</div>
+    </div>
+</footer>
+
+<!-- ================= Product picture: photo if set, otherwise a drawing ================= -->
+<th:block th:fragment="art(p, size)">
+    <img th:if="${p.imageUrl != null}" th:src="${p.imageUrl}" th:alt="${p.fullName}" th:style="|max-height:${size}px|">
+    <th:block th:if="${p.imageUrl == null}" th:with="c=${@productArt.color(p)}">
+        <svg th:if="${p.category.name() == 'SMARTPHONE'}" viewBox="0 0 120 200" th:style="|height:${size}px|" role="img" th:aria-label="${p.fullName}">
+            <rect x="10" y="4" width="100" height="192" rx="18" th:attr="fill=${c}"/>
+            <rect x="15" y="10" width="90" height="180" rx="13" fill="#0b1220"/>
+            <circle cx="60" cy="72" r="40" th:attr="fill=${c}" opacity=".75"/>
+            <circle cx="78" cy="150" r="26" fill="#ffffff" opacity=".10"/>
+            <circle cx="40" cy="130" r="14" fill="#ffffff" opacity=".12"/>
+            <rect x="15" y="10" width="90" height="180" rx="13" fill="none" stroke="#ffffff" stroke-opacity=".08"/>
+            <rect x="47" y="16" width="26" height="8" rx="4" fill="#000"/>
+            <rect x="44" y="178" width="32" height="3" rx="1.5" fill="#ffffff" opacity=".5"/>
+        </svg>
+        <svg th:if="${p.category.name() == 'LAPTOP'}" viewBox="0 0 220 140" th:style="|height:${size * 0.8}px|" role="img" th:aria-label="${p.fullName}">
+            <rect x="30" y="6" width="160" height="108" rx="9" fill="#1f2937"/>
+            <rect x="37" y="13" width="146" height="94" rx="3" th:attr="fill=${c}"/>
+            <path d="M37 107 L110 40 L183 107 Z" fill="#ffffff" opacity=".12"/>
+            <circle cx="150" cy="40" r="16" fill="#ffffff" opacity=".18"/>
+            <rect x="48" y="24" width="50" height="6" rx="3" fill="#ffffff" opacity=".35"/>
+            <rect x="48" y="35" width="32" height="6" rx="3" fill="#ffffff" opacity=".22"/>
+            <path d="M6 114 H214 L204 130 Q202 133 198 133 H22 Q18 133 16 130 Z" fill="#cbd5e1"/>
+            <rect x="92" y="114" width="36" height="5" rx="2.5" fill="#94a3b8"/>
+        </svg>
+        <svg th:if="${p.category.name() == 'TELEVISION'}" viewBox="0 0 240 165" th:style="|height:${size * 0.75}px|" role="img" th:aria-label="${p.fullName}">
+            <rect x="4" y="4" width="232" height="134" rx="7" fill="#111827"/>
+            <rect x="10" y="10" width="220" height="122" rx="2" th:attr="fill=${c}"/>
+            <circle cx="180" cy="45" r="18" fill="#fde68a" opacity=".85"/>
+            <path d="M10 132 L72 64 L118 112 L160 78 L230 132 Z" fill="#0b1220" opacity=".35"/>
+            <path d="M10 132 L60 96 L100 132 Z" fill="#ffffff" opacity=".12"/>
+            <rect x="104" y="138" width="32" height="14" fill="#374151"/>
+            <rect x="70" y="152" width="100" height="7" rx="3.5" fill="#4b5563"/>
+        </svg>
+    </th:block>
+</th:block>
+
+<!-- ================= Product card ================= -->
+<article class="card" th:fragment="card(p)">
+    <a class="card-media" th:href="@{/product/{id}(id=${p.id})}">
+        <th:block th:replace="~{fragments/layout :: art(${p}, 150)}"></th:block>
+        <div class="card-badges">
+            <span class="badge badge-sale" th:if="${p.discountPercent > 0}" th:text="|-${@fmt.percent(p.discountPercent)}|">-10%</span>
+            <span class="badge st-acceptance" th:if="${p.status.name() == 'ACCEPTANCE'}">Coming soon</span>
+        </div>
+    </a>
+    <div class="card-body">
+        <div class="card-brand" th:text="${p.brand}">Brand</div>
+        <a class="card-title" th:href="@{/product/{id}(id=${p.id})}" th:text="${p.name}">Name</a>
+        <div class="card-specs" th:text="${p.keySpecs}">Specs</div>
+        <div class="card-bottom">
+            <div>
+                <span class="price-old" th:if="${p.discountPercent > 0}" th:text="${@fmt.money(p.price)}"></span>
+                <span class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.calculateTotalCost())}">$0</span>
+                <div class="stock-note">
+                    <span class="stock-ok" th:if="${p.available and p.quantity > 3}">● In stock</span>
+                    <span class="stock-low" th:if="${p.available and p.quantity <= 3}" th:text="|● Only ${p.quantity} left|"></span>
+                    <span class="stock-no" th:unless="${p.available}">● Not available</span>
+                </div>
+            </div>
+            <form th:if="${p.available}" method="post" th:action="@{/cart/add}">
+                <input type="hidden" name="productId" th:value="${p.id}">
+                <input type="hidden" name="back" th:value="${currentUrl}">
+                <button class="btn cart-btn" type="submit" title="Add to cart" aria-label="Add to cart">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><path d="M14 2v6M11 5h6"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+</article>
+
+</body>
+</html>

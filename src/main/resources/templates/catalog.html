@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head(${selectedCategory != null} ? ${selectedCategory.title} : 'Catalog')}"></head>
+<body>
+<th:block th:replace="~{fragments/layout :: header('catalog')}"></th:block>
+
+<main class="container">
+    <div class="breadcrumbs">
+        <a th:href="@{/}">Home</a> /
+        <a th:href="@{/catalog}">Catalog</a>
+        <span th:if="${selectedCategory != null}" th:text="|/ ${selectedCategory.title}|"></span>
+    </div>
+    <h1 class="page-title">
+        <span th:text="${selectedCategory != null} ? ${selectedCategory.title} : 'All products'">All products</span>
+        <span class="muted" style="font-size:16px;font-weight:500" th:text="|${products.size()} items|"></span>
+    </h1>
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="catalog">
+        <form class="filters" th:action="@{/catalog}" method="get" id="filters">
+            <input type="hidden" name="q" th:value="${q}">
+
+            <h3>Category</h3>
+            <ul class="filter-list">
+                <li><a th:href="@{/catalog(brand=${brand},q=${q},inStock=${inStock},sort=${sort})}"
+                       th:classappend="${selectedCategory == null} ? 'active'">All categories</a></li>
+                <li th:each="c : ${categories}">
+                    <a th:href="@{/catalog(category=${c.name()},brand=${brand},q=${q},inStock=${inStock},sort=${sort})}"
+                       th:classappend="${selectedCategory == c} ? 'active'" th:text="${c.title}"></a>
+                </li>
+            </ul>
+            <input type="hidden" name="category" th:value="${selectedCategory != null} ? ${selectedCategory.name()} : ''">
+
+            <h3>Brand</h3>
+            <select name="brand" data-autosubmit>
+                <option value="">All brands</option>
+                <option th:each="b : ${brands}" th:value="${b}" th:text="${b}" th:selected="${b == brand}"></option>
+            </select>
+
+            <h3>Price, $</h3>
+            <div class="field-row">
+                <input type="number" name="minPrice" min="0" step="1" placeholder="From" th:value="${minPrice}">
+                <input type="number" name="maxPrice" min="0" step="1" placeholder="To" th:value="${maxPrice}">
+            </div>
+
+            <h3>Availability</h3>
+            <label class="check"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}" data-autosubmit> Only in stock</label>
+
+            <button class="btn btn-block mt" type="submit">Apply filters</button>
+            <a class="btn btn-ghost btn-block" th:href="@{/catalog}" style="margin-top:6px">Reset</a>
+        </form>
+
+        <div>
+            <div class="toolbar">
+                <span class="muted small" th:if="${q != null and !q.isBlank()}">Results for “<b th:text="${q}"></b>”</span>
+                <span class="muted small" th:unless="${q != null and !q.isBlank()}">Prices include all discounts</span>
+                <label class="check" style="font-weight:600">Sort by
+                    <select form="filters" name="sort" data-autosubmit>
+                        <option value="id" th:selected="${sort == 'id'}">Default</option>
+                        <option value="price_asc" th:selected="${sort == 'price_asc'}">Price: low to high</option>
+                        <option value="price_desc" th:selected="${sort == 'price_desc'}">Price: high to low</option>
+                        <option value="name" th:selected="${sort == 'name'}">Name</option>
+                        <option value="newest" th:selected="${sort == 'newest'}">Newest first</option>
+                        <option value="discount" th:selected="${sort == 'discount'}">Biggest discount</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="grid" th:if="${!products.isEmpty()}">
+                <th:block th:each="p : ${products}"><article th:replace="~{fragments/layout :: card(${p})}"></article></th:block>
+            </div>
+            <div class="empty" th:if="${products.isEmpty()}">
+                <div class="big">🔍</div>
+                <h2>Nothing found</h2>
+                <p class="muted">Try another category or remove some filters.</p>
+                <a class="btn" th:href="@{/catalog}">Show all products</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
