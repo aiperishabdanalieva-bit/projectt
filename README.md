@@ -1,6 +1,6 @@
 # ElectroHub — Electronics Store (projectt)
 
-Final project: a full web shop for consumer electronics built with **Spring Boot 4, JdbcTemplate, Thymeleaf and H2/PostgreSQL**.
+Final project: a full web shop for consumer electronics built with **Spring Boot 4, JdbcTemplate, Thymeleaf and PostgreSQL**.
 
 It merges the two semester projects:
 
@@ -21,7 +21,18 @@ Order lifecycle: `PAID_WAITING_APPROVAL → COMPLETED | REJECTED | CANCELLED`.
 
 ## How to build and run
 
-Requirements: **JDK 17+** and **Maven 3.9+**.
+Requirements: **JDK 17+**, **Maven 3.9+** and **PostgreSQL** (tested with PostgreSQL 18).
+
+1. Create the database (in psql or pgAdmin):
+
+   ```sql
+   CREATE DATABASE projectt_store;
+   ```
+
+2. Copy `local.properties.example` to `local.properties` (next to `pom.xml`) and write your postgres password there.
+   The file is in `.gitignore`, so the password never goes to GitHub.
+   Instead of the file you can set the environment variable `DB_PASSWORD`.
+3. Start the application:
 
 ```bash
 mvn spring-boot:run
@@ -41,10 +52,11 @@ Run the tests with `mvn test` (they use a separate in-memory database).
 
 ### Database
 
-* **Default: H2** (file `./data/electronics_store`, PostgreSQL compatibility mode), so nothing needs to be installed. Delete the `data` folder to reset the store to the seed data.
-* **PostgreSQL:** create a database `projectt_store`, then run
-  `mvn spring-boot:run -Dspring-boot.run.profiles=postgres` with the environment variable `DB_PASSWORD` set to your postgres password
-  (settings are in `application-postgres.properties`).
+* **PostgreSQL** (default): `jdbc:postgresql://localhost:5432/projectt_store`, user `postgres`, settings in `application.properties`.
+  Tables are created and filled with demo data automatically on the first start.
+  To reset the store: `DROP DATABASE projectt_store; CREATE DATABASE projectt_store;` and restart.
+* **H2** (optional, no installation): `mvn spring-boot:run -Dspring-boot.run.profiles=h2` keeps data in `./data` (`application-h2.properties`).
+* **Tests** (`mvn test`) use their own in-memory H2 database and never touch PostgreSQL.
 
 `schema.sql` (tables) and `data.sql` (seed data) run on every start; both are idempotent (`CREATE TABLE IF NOT EXISTS`, `INSERT ... ON CONFLICT DO NOTHING`).
 

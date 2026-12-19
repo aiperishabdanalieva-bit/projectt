@@ -1,0 +1,3 @@
+# Copy this file to local.properties and put your PostgreSQL password here.
+# local.properties is ignored by git, so the password never goes to GitHub.
+spring.datasource.password=your_postgres_password
