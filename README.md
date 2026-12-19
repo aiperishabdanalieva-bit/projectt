@@ -7,7 +7,7 @@ It merges the two semester projects:
 * **projectt** (console app): the domain model (`Product`, `Smartphone`, `Laptop`, `Television`, `Discountable`, `Deliverable`, `Warranty`, `Customer`, `Order`, `CardPayment`), business rules (discount limits, stock, delivery queue, order approval queue, refunds), `products.txt` import and statistics.
 * **demo** (Spring Boot practice): layered architecture with controllers, services, repositories, constructor injection and Thymeleaf templates.
 
-GitHub repository: `<paste the link to your repository here>`
+GitHub repository: https://github.com/aiperishabdanalieva-bit/projectt
 
 ## Domain
 
