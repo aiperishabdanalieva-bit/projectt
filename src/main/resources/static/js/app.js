@@ -79,3 +79,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+// Admin product form: show the chosen photo before it is uploaded
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[type=file][data-preview]').forEach(input => {
+        const box = document.getElementById(input.dataset.preview);
+        input.addEventListener('change', () => {
+            const file = input.files && input.files[0];
+            if (!file || !box) return;
+            if (file.size > 5 * 1024 * 1024) {
+                alert('The photo is larger than 5 MB. Please choose a smaller file.');
+                input.value = '';
+                return;
+            }
+            const img = document.createElement('img');
+            img.alt = 'New photo';
+            img.src = URL.createObjectURL(file);
+            box.replaceChildren(img);
+        });
+    });
+});

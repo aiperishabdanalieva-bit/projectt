@@ -14,7 +14,7 @@ GitHub repository: https://github.com/aiperishabdanalieva-bit/projectt
 The store sells three kinds of products: **smartphones, laptops and televisions**.
 
 * **Customer flow:** browse the catalog (search, filters by category, brand, price and availability, sorting), open a product page, add products to the cart, register or sign in (by customer ID or phone), choose pickup or home delivery, pay by card, follow orders and cancel an order while it waits for approval.
-* **Admin flow (manager):** dashboard with revenue and statistics; approve or reject paid orders (FIFO queue, rejection refunds and returns goods to stock); add, edit and delete products; discounts (max 10% phones, 15% laptops, 25% TVs); restock; change status; accept new deliveries (FIFO queue of `ACCEPTANCE` products); customers and their orders; import and export products in the `products.txt` format.
+* **Admin flow (manager):** dashboard with revenue and statistics; approve or reject paid orders (FIFO queue, rejection refunds and returns goods to stock); add, edit and delete products; upload product photos; discounts (max 10% phones, 15% laptops, 25% TVs); restock; change status; accept new deliveries (FIFO queue of `ACCEPTANCE` products); customers and their orders; import and export products in the `products.txt` format.
 
 Product lifecycle: `ACCEPTANCE → IN_STOCK ⇄ OUT_OF_STOCK`, or `DISCONTINUED`.
 Order lifecycle: `PAID_WAITING_APPROVAL → COMPLETED | REJECTED | CANCELLED`.
@@ -57,6 +57,13 @@ Run the tests with `mvn test` (they use a separate in-memory database).
   To reset the store: `DROP DATABASE projectt_store; CREATE DATABASE projectt_store;` and restart.
 * **H2** (optional, no installation): `mvn spring-boot:run -Dspring-boot.run.profiles=h2` keeps data in `./data` (`application-h2.properties`).
 * **Tests** (`mvn test`) use their own in-memory H2 database and never touch PostgreSQL.
+
+### Product photos
+
+In the admin panel (Add product / Edit product) choose a JPG, PNG, WebP or GIF file up to 5 MB.
+The file is checked by its content, saved into `./uploads/products/` (folder set by `store.upload-dir`) and served at `/uploads/products/...`.
+Replacing or removing a photo, or deleting the product, also deletes the old file.
+Products without a photo show a drawn picture. The `uploads` folder is not in git.
 
 `schema.sql` (tables) and `data.sql` (seed data) run on every start; both are idempotent (`CREATE TABLE IF NOT EXISTS`, `INSERT ... ON CONFLICT DO NOTHING`).
 
@@ -120,7 +127,7 @@ config            interceptors for admin / customer pages
 | GET | `/admin` | Dashboard |
 | GET | `/admin/products?category=&status=&q=&sort=` | Product list |
 | GET / POST | `/admin/products/new`, `/admin/products` | Create a product |
-| GET / POST | `/admin/products/{id}/edit`, `/admin/products/{id}` | Edit a product |
+| GET / POST | `/admin/products/{id}/edit`, `/admin/products/{id}` | Edit a product (multipart: `imageFile` photo, `removeImage`) |
 | POST | `/admin/products/{id}/discount`, `/restock`, `/status`, `/delete` | Quick actions |
 | POST | `/admin/products/import` | Import a `products.txt` file |
 | GET | `/admin/products/export?sort=` | Download products as `sorted_products.txt` |
@@ -129,6 +136,7 @@ config            interceptors for admin / customer pages
 | GET | `/admin/orders?status=`, `/admin/orders/{id}` | Orders |
 | POST | `/admin/orders/next?accept=true/false`, `/admin/orders/{id}/approve`, `/admin/orders/{id}/reject` | Process orders |
 | GET | `/admin/customers`, `/admin/customers/{id}` | Customers and their orders |
+| GET | `/uploads/products/{file}` | Uploaded product photos |
 
 ### REST API (JSON)
 

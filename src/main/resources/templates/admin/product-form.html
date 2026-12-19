@@ -13,7 +13,7 @@
         <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 
         <div class="admin-grid">
-            <form class="panel" method="post" th:object="${form}"
+            <form class="panel" method="post" enctype="multipart/form-data" th:object="${form}"
                   th:action="${editing} ? @{/admin/products/{id}(id=${form.id})} : @{/admin/products}">
                 <h3>Category</h3>
                 <div class="type-switch" th:classappend="${editing} ? 'locked'" data-type-switch>
@@ -87,8 +87,24 @@
                     <textarea th:field="*{description}" placeholder="Shown on the product page"></textarea>
                 </div>
                 <div class="field">
-                    <label for="imageUrl">Image URL (optional)</label>
-                    <input type="url" th:field="*{imageUrl}" placeholder="https://… leave empty to use the drawn picture">
+                    <label for="imageFile">Photo</label>
+                    <div class="photo-upload">
+                        <div class="photo-preview" id="photoPreview">
+                            <img th:if="${form.imageUrl != null and !#strings.isEmpty(form.imageUrl)}" th:src="${form.imageUrl}" alt="Current photo">
+                            <span th:unless="${form.imageUrl != null and !#strings.isEmpty(form.imageUrl)}">No photo,<br>a drawn picture is shown</span>
+                        </div>
+                        <div class="photo-controls">
+                            <input type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="photoPreview">
+                            <span class="hint">JPG, PNG, WebP or GIF, up to 5 MB. A new file replaces the current photo.</span>
+                            <label class="check" th:if="${editing and form.imageUrl != null and !#strings.isEmpty(form.imageUrl)}">
+                                <input type="checkbox" name="removeImage" value="true"> Remove the photo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="imageUrl">…or a link to a picture (optional)</label>
+                    <input type="text" th:field="*{imageUrl}" placeholder="https://…  (filled automatically after upload)">
                 </div>
                 <button class="btn btn-lg" type="submit" th:text="${editing} ? 'Save changes' : 'Create product'">Save</button>
                 <a class="btn btn-ghost btn-lg" th:href="@{/admin/products}">Cancel</a>

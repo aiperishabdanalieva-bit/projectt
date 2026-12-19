@@ -396,3 +396,14 @@ a.kpi:hover { box-shadow: var(--shadow-hover); text-decoration: none; }
 .table th, .table td { padding: 10px 10px; }
 .table b, .table code { white-space: nowrap; }
 @media (max-width: 1000px) { .admin { grid-template-columns: 1fr; } }
+
+/* ---------- admin: product photo upload ---------- */
+.photo-upload { display: flex; gap: 16px; align-items: flex-start; }
+.photo-preview { width: 120px; height: 120px; flex-shrink: 0; border: 1px dashed var(--line, #d7dce5); border-radius: 12px;
+    background: #f6f8fb; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    text-align: center; font-size: 12px; color: var(--muted); padding: 6px; }
+.photo-preview img { width: 100%; height: 100%; object-fit: contain; }
+.photo-controls { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.photo-controls input[type=file] { font-size: 13px; max-width: 100%; }
+/* uploaded photos have different sizes: keep them inside the card box */
+.card-media img, .product-gallery img, .cart-thumb img { width: 100%; object-fit: contain; }

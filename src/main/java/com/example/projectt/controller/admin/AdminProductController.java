@@ -7,6 +7,7 @@ import com.example.projectt.exception.StoreException;
 import com.example.projectt.model.Product;
 import com.example.projectt.model.ProductCategory;
 import com.example.projectt.model.ProductStatus;
+import com.example.projectt.service.ImageStorageService;
 import com.example.projectt.service.ProductService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -32,9 +33,11 @@ import java.util.List;
 public class AdminProductController {
 
     private final ProductService productService;
+    private final ImageStorageService imageStorage;
 
-    public AdminProductController(ProductService productService) {
+    public AdminProductController(ProductService productService, ImageStorageService imageStorage) {
         this.productService = productService;
+        this.imageStorage = imageStorage;
     }
 
     // ---------- list ----------
@@ -87,13 +90,26 @@ public class AdminProductController {
     }
 
     @PostMapping("/products")
-    public String create(@ModelAttribute("form") ProductForm form, Model model, RedirectAttributes ra) {
+    public String create(@ModelAttribute("form") ProductForm form,
+                         @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                         Model model, RedirectAttributes ra) {
+        String uploaded = null;
         try {
+            if (imageFile != null && !imageFile.isEmpty()) {
+                uploaded = imageStorage.storeProductImage(form.getId(), imageFile);
+                form.setImageUrl(uploaded);
+            }
             Product p = productService.addProduct(form);
             ra.addFlashAttribute("success", "Product " + p.getId() + " created");
             return "redirect:/admin/products/" + p.getId() + "/edit";
         } catch (StoreException | IllegalArgumentException e) {
-            model.addAttribute("error", e.getMessage());
+            String message = e.getMessage();
+            if (uploaded != null) {               // the product was not saved, so drop its photo too
+                imageStorage.deleteIfUploaded(uploaded);
+                form.setImageUrl(null);
+                message += " (choose the photo again)";
+            }
+            model.addAttribute("error", message);
             return showForm(model, form, false);
         }
     }
@@ -107,12 +123,29 @@ public class AdminProductController {
 
     @PostMapping("/products/{id}")
     public String update(@PathVariable String id, @ModelAttribute("form") ProductForm form,
+                         @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                         @RequestParam(value = "removeImage", defaultValue = "false") boolean removeImage,
                          Model model, RedirectAttributes ra) {
+        String oldImage = productService.getById(id).getImageUrl();
+        String uploaded = null;
         try {
-            productService.updateProduct(id, form);
-            ra.addFlashAttribute("success", "Changes saved");
+            if (imageFile != null && !imageFile.isEmpty()) {
+                uploaded = imageStorage.storeProductImage(id, imageFile);
+                form.setImageUrl(uploaded);
+            } else if (removeImage) {
+                form.setImageUrl(null);
+            }
+            Product saved = productService.updateProduct(id, form);
+            if (oldImage != null && !oldImage.equals(saved.getImageUrl())) {
+                imageStorage.deleteIfUploaded(oldImage);   // the old photo is not used any more
+            }
+            ra.addFlashAttribute("success", uploaded != null ? "Photo uploaded, changes saved" : "Changes saved");
             return "redirect:/admin/products/" + id + "/edit";
         } catch (StoreException | IllegalArgumentException e) {
+            if (uploaded != null) {
+                imageStorage.deleteIfUploaded(uploaded);
+            }
+            form.setImageUrl(oldImage);
             model.addAttribute("error", e.getMessage());
             model.addAttribute("product", productService.getById(id));
             form.setId(id);
@@ -133,7 +166,9 @@ public class AdminProductController {
     @PostMapping("/products/{id}/delete")
     public String delete(@PathVariable String id, RedirectAttributes ra) {
         try {
+            String image = productService.getById(id).getImageUrl();
             productService.removeProduct(id);
+            imageStorage.deleteIfUploaded(image);
             ra.addFlashAttribute("success", "Product " + id + " deleted");
             return "redirect:/admin/products";
         } catch (StoreException | IllegalArgumentException e) {

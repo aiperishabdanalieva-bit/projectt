@@ -6,3 +6,4 @@ data/
 .claude/
 *.log
 local.properties
+uploads/
