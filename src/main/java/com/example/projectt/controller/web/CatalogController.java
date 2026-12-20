@@ -31,10 +31,15 @@ public class CatalogController {
                           @RequestParam(required = false) Double minPrice,
                           @RequestParam(required = false) Double maxPrice,
                           @RequestParam(defaultValue = "false") boolean inStock,
-                          @RequestParam(defaultValue = "id") String sort,
+                          @RequestParam(defaultValue = "false") boolean deals,
+                          @RequestParam(required = false) String sort,
                           Model model) {
         ProductCategory cat = ProductCategory.fromString(category);
-        List<Product> products = productService.search(new ProductFilter(cat, brand, q, minPrice, maxPrice, inStock, sort));
+        if (sort == null || sort.isBlank()) {
+            sort = deals ? "discount" : "id";      // deals: the biggest discount first
+        }
+        List<Product> products = productService.search(
+                new ProductFilter(cat, brand, q, minPrice, maxPrice, inStock, sort, deals));
         model.addAttribute("products", products);
         model.addAttribute("brands", productService.getBrands());
         model.addAttribute("selectedCategory", cat);
@@ -43,6 +48,7 @@ public class CatalogController {
         model.addAttribute("minPrice", minPrice);
         model.addAttribute("maxPrice", maxPrice);
         model.addAttribute("inStock", inStock);
+        model.addAttribute("deals", deals);
         model.addAttribute("sort", sort);
         return "catalog";
     }

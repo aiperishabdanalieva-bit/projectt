@@ -110,7 +110,7 @@ config            interceptors for admin / customer pages
 | Method | Path | Description |
 |---|---|---|
 | GET | `/` | Home page: hero, categories, deals, new arrivals, brands |
-| GET | `/catalog?category=&brand=&q=&minPrice=&maxPrice=&inStock=&sort=` | Catalog with filters and sorting |
+| GET | `/catalog?category=&brand=&q=&minPrice=&maxPrice=&inStock=&deals=&sort=` | Catalog with filters and sorting |
 | GET | `/product/{id}` | Product page |
 | GET | `/cart` | Cart |
 | POST | `/cart/add`, `/cart/update`, `/cart/remove/{id}`, `/cart/clear` | Change the cart |
@@ -142,7 +142,7 @@ config            interceptors for admin / customer pages
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/api/products?category=&brand=&q=&minPrice=&maxPrice=&inStock=&sort=` | Search products |
+| GET | `/api/products?category=&brand=&q=&minPrice=&maxPrice=&inStock=&deals=&sort=` | Search products |
 | GET | `/api/products/{id}` | One product |
 | POST | `/api/products` | Create a product (`ProductForm` JSON) → 201 |
 | PUT | `/api/products/{id}` | Update a product |

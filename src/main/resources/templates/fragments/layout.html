@@ -17,7 +17,7 @@
             <span>⚡ Free pickup from the store · Home delivery for every order</span>
             <div class="links">
                 <a th:href="@{/catalog(inStock=true)}">In stock</a>
-                <a th:href="@{/catalog(sort='discount')}">Deals</a>
+                <a th:href="@{/catalog(deals=true)}">Deals</a>
                 <a th:href="@{/admin}">Admin panel</a>
             </div>
         </div>
@@ -58,8 +58,8 @@
             <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Home</a>
             <a th:href="@{/catalog}" th:classappend="${active == 'catalog' and selectedCategory == null} ? 'active'">All products</a>
             <a th:each="c : ${categories}" th:href="@{/catalog(category=${c.name()})}" th:text="${c.title}"
-               th:classappend="${selectedCategory != null and selectedCategory == c} ? 'active'"></a>
-            <a class="deals" th:href="@{/catalog(sort='discount')}">🔥 Deals</a>
+               th:classappend="${active != 'deals' and selectedCategory != null and selectedCategory == c} ? 'active'"></a>
+            <a class="deals" th:href="@{/catalog(deals=true)}" th:classappend="${active == 'deals'} ? 'active'">🔥 Deals</a>
             <a th:href="@{/catalog(sort='newest')}">New arrivals</a>
         </div>
     </nav>

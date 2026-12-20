@@ -41,9 +41,10 @@ public class ProductApiController {
                                       @RequestParam(required = false) Double minPrice,
                                       @RequestParam(required = false) Double maxPrice,
                                       @RequestParam(defaultValue = "false") boolean inStock,
+                                      @RequestParam(defaultValue = "false") boolean deals,
                                       @RequestParam(required = false) String sort) {
         ProductFilter filter = new ProductFilter(ProductCategory.fromString(category), brand, q,
-                minPrice, maxPrice, inStock, sort);
+                minPrice, maxPrice, inStock, sort, deals);
         return productService.search(filter).stream().map(ProductResponse::from).toList();
     }
 

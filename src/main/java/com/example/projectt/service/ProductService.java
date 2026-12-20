@@ -79,6 +79,9 @@ public class ProductService {
         if (f.inStockOnly()) {
             result.removeIf(p -> !p.isAvailable());
         }
+        if (f.dealsOnly()) {
+            result.removeIf(p -> p.getDiscountPercent() <= 0);
+        }
         sort(result, f.sort());
         return result;
     }

@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="~{fragments/layout :: head(${selectedCategory != null} ? ${selectedCategory.title} : 'Catalog')}"></head>
+<head th:replace="~{fragments/layout :: head(${deals} ? 'Deals' : (${selectedCategory != null} ? ${selectedCategory.title} : 'Catalog'))}"></head>
 <body>
-<th:block th:replace="~{fragments/layout :: header('catalog')}"></th:block>
+<th:block th:replace="~{fragments/layout :: header(${deals} ? 'deals' : 'catalog')}"></th:block>
 
 <main class="container">
     <div class="breadcrumbs">
         <a th:href="@{/}">Home</a> /
         <a th:href="@{/catalog}">Catalog</a>
+        <span th:if="${deals}">/ <a th:href="@{/catalog(deals=true)}">Deals</a></span>
         <span th:if="${selectedCategory != null}" th:text="|/ ${selectedCategory.title}|"></span>
     </div>
     <h1 class="page-title">
-        <span th:text="${selectedCategory != null} ? ${selectedCategory.title} : 'All products'">All products</span>
-        <span class="muted" style="font-size:16px;font-weight:500" th:text="|${products.size()} items|"></span>
+        <span th:if="${deals}">🔥 Deals<th:block th:if="${selectedCategory != null}" th:text="|: ${selectedCategory.title}|"></th:block></span>
+        <span th:unless="${deals}" th:text="${selectedCategory != null} ? ${selectedCategory.title} : 'All products'">All products</span>
+        <span class="muted" style="font-size:16px;font-weight:500" th:text="${products.size() == 1} ? '1 item' : |${products.size()} items|"></span>
     </h1>
     <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 
@@ -22,10 +24,10 @@
 
             <h3>Category</h3>
             <ul class="filter-list">
-                <li><a th:href="@{/catalog(brand=${brand},q=${q},inStock=${inStock},sort=${sort})}"
+                <li><a th:href="@{/catalog(brand=${brand},q=${q},inStock=${inStock},deals=${deals},sort=${sort})}"
                        th:classappend="${selectedCategory == null} ? 'active'">All categories</a></li>
                 <li th:each="c : ${categories}">
-                    <a th:href="@{/catalog(category=${c.name()},brand=${brand},q=${q},inStock=${inStock},sort=${sort})}"
+                    <a th:href="@{/catalog(category=${c.name()},brand=${brand},q=${q},inStock=${inStock},deals=${deals},sort=${sort})}"
                        th:classappend="${selectedCategory == c} ? 'active'" th:text="${c.title}"></a>
                 </li>
             </ul>
@@ -45,6 +47,7 @@
 
             <h3>Availability</h3>
             <label class="check"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}" data-autosubmit> Only in stock</label>
+            <label class="check" style="margin-top:8px"><input type="checkbox" name="deals" value="true" th:checked="${deals}" data-autosubmit> Only deals (discount)</label>
 
             <button class="btn btn-block mt" type="submit">Apply filters</button>
             <a class="btn btn-ghost btn-block" th:href="@{/catalog}" style="margin-top:6px">Reset</a>
@@ -70,7 +73,7 @@
                 <th:block th:each="p : ${products}"><article th:replace="~{fragments/layout :: card(${p})}"></article></th:block>
             </div>
             <div class="empty" th:if="${products.isEmpty()}">
-                <div class="big">🔍</div>
+                <div class="big" th:text="${deals} ? '🏷️' : '🔍'">🔍</div>
                 <h2>Nothing found</h2>
                 <p class="muted">Try another category or remove some filters.</p>
                 <a class="btn" th:href="@{/catalog}">Show all products</a>

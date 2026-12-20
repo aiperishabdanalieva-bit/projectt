@@ -20,7 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Business rules of the service layer, run against the seeded H2 database. Each test is rolled back. */
 @SpringBootTest
@@ -105,6 +107,19 @@ class StoreServiceTests {
         assertThrows(DuplicateCustomerException.class, () -> newCustomer());
         assertEquals(c.getId(), customerService.login("+996 500 000001").getId());
         assertEquals(c.getId(), customerService.login(c.getCode()).getId());
+    }
+
+    @Test
+    void dealsFilterShowsOnlyDiscountedProductsBiggestFirst() {
+        var deals = productService.search(new com.example.projectt.dto.ProductFilter(
+                null, null, null, null, null, false, "discount", true));
+        assertFalse(deals.isEmpty());
+        assertTrue(deals.stream().allMatch(p -> p.getDiscountPercent() > 0));
+        for (int i = 1; i < deals.size(); i++) {
+            assertTrue(deals.get(i - 1).getDiscountPercent() >= deals.get(i).getDiscountPercent());
+        }
+        int all = productService.search(com.example.projectt.dto.ProductFilter.all()).size();
+        assertTrue(deals.size() < all);
     }
 
     @Test

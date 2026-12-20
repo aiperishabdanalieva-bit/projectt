@@ -13,7 +13,7 @@
             <h1>Tech that keeps up with you</h1>
             <p>Smartphones, laptops and TVs from the brands you trust. Pay by card online and pick up today or get it delivered home.</p>
             <a class="btn btn-yellow btn-lg" th:href="@{/catalog(inStock=true)}">Shop now</a>
-            <a class="btn btn-ghost btn-lg" style="color:#fff" th:href="@{/catalog(sort='discount')}">See deals →</a>
+            <a class="btn btn-ghost btn-lg" style="color:#fff" th:href="@{/catalog(deals=true)}">See deals →</a>
         </div>
         <div class="hero-art">
             <svg viewBox="0 0 240 165" style="height:200px;margin-right:-40px">
@@ -58,7 +58,7 @@
     <section class="section" th:if="${!deals.isEmpty()}">
         <div class="section-head">
             <h2>🔥 Hot deals</h2>
-            <a th:href="@{/catalog(sort='discount')}">All deals →</a>
+            <a th:href="@{/catalog(deals=true)}">All deals →</a>
         </div>
         <div class="grid">
             <th:block th:each="p : ${deals}"><article th:replace="~{fragments/layout :: card(${p})}"></article></th:block>
