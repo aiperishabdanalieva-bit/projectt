@@ -1,6 +1,7 @@
 package com.example.projectt.controller.admin;
 
 import com.example.projectt.config.SessionKeys;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -15,9 +16,12 @@ import java.security.MessageDigest;
 @Controller
 public class AdminAuthController {
 
+    private final String adminUsername;
     private final String adminPassword;
 
-    public AdminAuthController(@Value("${store.admin.password}") String adminPassword) {
+    public AdminAuthController(@Value("${store.admin.username}") String adminUsername,
+                               @Value("${store.admin.password}") String adminPassword) {
+        this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
     }
 
@@ -30,15 +34,24 @@ public class AdminAuthController {
     }
 
     @PostMapping("/admin/login")
-    public String login(@RequestParam String password, HttpSession session, Model model) {
-        boolean ok = MessageDigest.isEqual(password.getBytes(StandardCharsets.UTF_8),
-                adminPassword.getBytes(StandardCharsets.UTF_8));
-        if (!ok) {
-            model.addAttribute("error", "Wrong password");
+    public String login(@RequestParam String username, @RequestParam String password,
+                        HttpServletRequest request, Model model) {
+        // both values are always compared (constant time), so the answer does not hint which one was wrong
+        boolean userOk = same(username.trim(), adminUsername);
+        boolean passwordOk = same(password, adminPassword);
+        if (!(userOk & passwordOk)) {
+            model.addAttribute("error", "Wrong login or password");
+            model.addAttribute("username", username);
             return "admin/login";
         }
-        session.setAttribute(SessionKeys.ADMIN, true);
+        request.getSession(true);
+        request.changeSessionId();             // new session id after login
+        request.getSession().setAttribute(SessionKeys.ADMIN, true);
         return "redirect:/admin";
+    }
+
+    private static boolean same(String a, String b) {
+        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
     }
 
     @PostMapping("/admin/logout")

@@ -3,6 +3,7 @@ package com.example.projectt;
 import com.example.projectt.exception.BusinessRuleException;
 import com.example.projectt.exception.DuplicateCustomerException;
 import com.example.projectt.exception.InsufficientStockException;
+import com.example.projectt.exception.InvalidCredentialsException;
 import com.example.projectt.exception.InvalidOrderStateException;
 import com.example.projectt.model.Customer;
 import com.example.projectt.model.DeliveryOption;
@@ -36,7 +37,7 @@ class StoreServiceTests {
     @Autowired CustomerService customerService;
 
     private Customer newCustomer() {
-        return customerService.register("Test Customer", "+996 500 000001");
+        return customerService.register("Test Customer", "+996 500 000001", "secret123");
     }
 
     @Test
@@ -102,11 +103,28 @@ class StoreServiceTests {
     }
 
     @Test
-    void phoneNumberIsUniqueAndCanBeUsedToLogIn() {
+    void phoneNumberIsUniqueAndLoginNeedsTheRightPassword() {
         Customer c = newCustomer();
         assertThrows(DuplicateCustomerException.class, () -> newCustomer());
-        assertEquals(c.getId(), customerService.login("+996 500 000001").getId());
-        assertEquals(c.getId(), customerService.login(c.getCode()).getId());
+        assertEquals(c.getId(), customerService.login("+996 500 000001", "secret123").getId());
+        assertEquals(c.getId(), customerService.login(c.getCode(), "secret123").getId());
+        // wrong password and unknown phone give the same error
+        assertThrows(InvalidCredentialsException.class, () -> customerService.login("+996 500 000001", "wrong-pass"));
+        assertThrows(InvalidCredentialsException.class, () -> customerService.login("+996 999 999999", "secret123"));
+    }
+
+    @Test
+    void passwordIsStoredOnlyAsHashAndMustBeLongEnough() {
+        Customer c = newCustomer();
+        String stored = customerService.getById(c.getId()).getPasswordHash();
+        assertTrue(stored.startsWith("pbkdf2$") && !stored.contains("secret123"));
+        assertThrows(IllegalArgumentException.class,
+                () -> customerService.register("Short", "+996 500 000002", "12345"));
+    }
+
+    @Test
+    void demoCustomerCanLogInWithDemoPassword() {
+        assertEquals("Aigerim Demo", customerService.login("+996 555 111222", "demo123").getName());
     }
 
     @Test

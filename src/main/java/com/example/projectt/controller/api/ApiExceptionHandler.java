@@ -1,6 +1,7 @@
 package com.example.projectt.controller.api;
 
 import com.example.projectt.dto.api.ApiError;
+import com.example.projectt.exception.InvalidCredentialsException;
 import com.example.projectt.exception.NotFoundException;
 import com.example.projectt.exception.StoreException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException e, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> unauthorized(InvalidCredentialsException e, HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, e.getMessage(), request);
     }
 
     /** Duplicates, out of stock, wrong order state, other business rules. */

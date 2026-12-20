@@ -9,15 +9,20 @@
     <div class="auth">
         <form class="panel" method="post" th:action="@{/login}">
             <h2>Welcome back</h2>
-            <p class="muted">Sign in with your customer ID or phone number.</p>
+            <p class="muted">Sign in with your phone number (or customer ID) and password.</p>
             <div class="alert alert-error" th:if="${loginError}" th:text="${loginError}"></div>
             <input type="hidden" name="next" th:value="${next}">
             <div class="field">
-                <label for="idOrPhone">Customer ID or phone</label>
-                <input type="text" id="idOrPhone" name="idOrPhone" th:value="${idOrPhone}" placeholder="CUST-1 or +996 555 111222" required>
+                <label for="login">Phone or customer ID</label>
+                <input type="text" id="login" name="login" th:value="${login}" placeholder="+996 555 111222 or CUST-1"
+                       autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
             </div>
             <button class="btn btn-lg btn-block" type="submit">Sign in</button>
-            <p class="hint">Demo customers: <b>CUST-1</b> or <b>+996 555 111222</b></p>
+            <p class="hint">Demo customer: <b>+996 555 111222</b>, password <b>demo123</b></p>
         </form>
 
         <form class="panel" method="post" th:action="@{/register}">
@@ -31,8 +36,23 @@
             </div>
             <div class="field">
                 <label for="phone">Phone</label>
-                <input type="tel" id="phone" name="phone" th:value="${phone}" placeholder="+996 555 123456" required>
+                <input type="tel" id="phone" name="phone" th:value="${phone}" placeholder="+996 555 123456"
+                       autocomplete="username" required>
+                <span class="hint">You will use it as your login</span>
             </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="newPassword">Password</label>
+                    <input type="password" id="newPassword" name="password" minlength="6" maxlength="64"
+                           autocomplete="new-password" required>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Repeat password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" minlength="6" maxlength="64"
+                           autocomplete="new-password" required>
+                </div>
+            </div>
+            <span class="hint" style="display:block;margin:-4px 0 12px">At least 6 characters</span>
             <button class="btn btn-yellow btn-lg btn-block" type="submit">Create account</button>
         </form>
     </div>

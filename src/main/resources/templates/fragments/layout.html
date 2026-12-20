@@ -18,7 +18,7 @@
             <div class="links">
                 <a th:href="@{/catalog(inStock=true)}">In stock</a>
                 <a th:href="@{/catalog(deals=true)}">Deals</a>
-                <a th:href="@{/admin}">Admin panel</a>
+                <a th:href="@{/catalog(sort='newest')}">New arrivals</a>
             </div>
         </div>
     </div>
@@ -91,8 +91,8 @@
             </div>
             <div>
                 <h4>Store</h4>
-                <a th:href="@{/admin}">Admin panel</a>
-                <a th:href="@{/api/products}">REST API</a>
+                <a th:href="@{/catalog(deals=true)}">Deals</a>
+                <a th:href="@{/catalog(sort='newest')}">New arrivals</a>
             </div>
         </div>
         <div class="copy">© 2026 ElectroHub · Final project (Spring Boot, JdbcTemplate, Thymeleaf)</div>

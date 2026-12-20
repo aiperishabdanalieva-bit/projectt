@@ -13,7 +13,7 @@ GitHub repository: https://github.com/aiperishabdanalieva-bit/projectt
 
 The store sells three kinds of products: **smartphones, laptops and televisions**.
 
-* **Customer flow:** browse the catalog (search, filters by category, brand, price and availability, sorting), open a product page, add products to the cart, register or sign in (by customer ID or phone), choose pickup or home delivery, pay by card, follow orders and cancel an order while it waits for approval.
+* **Customer flow:** browse the catalog (search, filters by category, brand, price and availability, sorting), open a product page, add products to the cart, register with name, phone and password, sign in (phone or customer ID + password), choose pickup or home delivery, pay by card, follow orders and cancel an order while it waits for approval.
 * **Admin flow (manager):** dashboard with revenue and statistics; approve or reject paid orders (FIFO queue, rejection refunds and returns goods to stock); add, edit and delete products; upload product photos; discounts (max 10% phones, 15% laptops, 25% TVs); restock; change status; accept new deliveries (FIFO queue of `ACCEPTANCE` products); customers and their orders; import and export products in the `products.txt` format.
 
 Product lifecycle: `ACCEPTANCE → IN_STOCK ⇄ OUT_OF_STOCK`, or `DISCONTINUED`.
@@ -43,10 +43,20 @@ Then open:
 | What | URL |
 |---|---|
 | Store (customer UI) | http://localhost:8080 |
-| Admin panel | http://localhost:8080/admin (password `admin123`, see `store.admin.password`) |
+| Admin panel | http://localhost:8080/admin (login `admin`, password `admin123`; not linked from the store) |
 | REST API | http://localhost:8080/api/products |
 
-Demo customers: `CUST-1` / `+996 555 111222` and `CUST-2` / `+996 700 333444`.
+Demo customers: `+996 555 111222` (CUST-1) and `+996 700 333444` (CUST-2), password `demo123` for both.
+
+### Logins and passwords
+
+* **Customers** register with name, phone and password (6–64 characters) and sign in with their phone (or customer ID) and password.
+  Passwords are stored only as salted **PBKDF2-HMAC-SHA256** hashes (`PasswordHasher`, column `customers.password_hash`), never as plain text.
+  A wrong phone and a wrong password give the same message, so the login page does not reveal who is registered.
+  After a successful login the session id is changed.
+* **Manager (admin panel)** signs in at `/admin/login` with `store.admin.username` / `store.admin.password`.
+  The store pages have no link to the admin panel. Change the defaults in `local.properties`
+  (it is not in git), for example `store.admin.username=manager` and `store.admin.password=<long secret>`.
 
 Run the tests with `mvn test` (they use a separate in-memory database).
 
@@ -115,11 +125,11 @@ config            interceptors for admin / customer pages
 | GET | `/cart` | Cart |
 | POST | `/cart/add`, `/cart/update`, `/cart/remove/{id}`, `/cart/clear` | Change the cart |
 | GET / POST | `/checkout` | Delivery and card payment (customer login required) |
-| GET / POST | `/login`, POST `/register`, POST `/logout` | Customer sign in, registration and sign out |
+| GET / POST | `/login` (`login`, `password`), POST `/register` (`name`, `phone`, `password`, `confirmPassword`), POST `/logout` | Customer sign in, registration and sign out |
 | GET | `/account/orders`, `/account/orders/{id}` | My orders, order details |
 | POST | `/account/orders/{id}/cancel` | Cancel own order (refund) |
 
-### Admin panel (HTML, password protected)
+### Admin panel (HTML, login and password protected)
 
 | Method | Path | Description |
 |---|---|---|
@@ -154,7 +164,7 @@ config            interceptors for admin / customer pages
 | POST | `/api/products/deliveries/next`, `/api/products/{id}/accept` | Accept deliveries |
 | GET | `/api/products/brands`, `/api/products/stats` | Brands, price statistics per category |
 | GET | `/api/customers`, `/api/customers/{id}`, `/api/customers/{id}/orders` | Customers |
-| POST | `/api/customers` | Register `{"name": "...", "phone": "..."}` → 201 |
+| POST | `/api/customers` | Register `{"name": "...", "phone": "...", "password": "..."}` → 201 |
 | GET | `/api/orders?status=`, `/api/orders/{id}`, `/api/orders/queue` | Orders |
 | POST | `/api/orders` | Place an order (see below) → 201 |
 | POST | `/api/orders/{id}/approve`, `/api/orders/{id}/reject`, `/api/orders/queue/next?accept=` | Manager decisions |
@@ -179,6 +189,6 @@ Errors are returned as JSON: `{"status":409,"error":"Conflict","message":"Not en
 
 ## Demo scenario for the defense
 
-1. **Customer:** open the store → Laptops → ROG Strix G16 → add 2 to the cart → Checkout → sign in as `CUST-1` → Home delivery → pay with `4111 1111 1111 1111`, `12/29` → the order page shows “Paid, waiting for approval”.
+1. **Customer:** open the store → Laptops → ROG Strix G16 → add 2 to the cart → Checkout → sign in as `+996 555 111222` / `demo123` → Home delivery → pay with `4111 1111 1111 1111`, `12/29` → the order page shows “Paid, waiting for approval”.
 2. **Admin:** `/admin` → the dashboard shows the order in the queue → Approve (or Reject → stock returns) → Products → add a TV with status Acceptance → Delivery queue → Accept → it appears in the store.
 3. **Rules:** try a 40% discount on a TV (max 25%), buying more than in stock, deleting a product that was ordered: each is refused with a clear message.

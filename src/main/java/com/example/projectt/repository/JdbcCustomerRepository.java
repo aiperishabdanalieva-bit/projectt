@@ -21,8 +21,10 @@ public class JdbcCustomerRepository implements CustomerRepository {
     private final JdbcTemplate jdbc;
     private final RowMapper<Customer> rowMapper = (rs, n) -> {
         Timestamp created = rs.getTimestamp("created_at");
-        return new Customer(rs.getLong("id"), rs.getString("name"), rs.getString("phone"),
+        Customer c = new Customer(rs.getLong("id"), rs.getString("name"), rs.getString("phone"),
                 created == null ? null : created.toLocalDateTime());
+        c.setPasswordHash(rs.getString("password_hash"));
+        return c;
     };
 
     public JdbcCustomerRepository(JdbcTemplate jdbc) {
@@ -50,10 +52,11 @@ public class JdbcCustomerRepository implements CustomerRepository {
         KeyHolder keys = new GeneratedKeyHolder();
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO customers (name, phone, created_at) VALUES (?,?,?)", new String[]{"id"});
+                    "INSERT INTO customers (name, phone, password_hash, created_at) VALUES (?,?,?,?)", new String[]{"id"});
             ps.setString(1, customer.getName());
             ps.setString(2, customer.getPhone());
-            ps.setTimestamp(3, Timestamp.valueOf(now));
+            ps.setString(3, customer.getPasswordHash());
+            ps.setTimestamp(4, Timestamp.valueOf(now));
             return ps;
         }, keys);
         customer.setId(keys.getKey().longValue());

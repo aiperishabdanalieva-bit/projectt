@@ -41,7 +41,7 @@ public class CustomerApiController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerResponse register(@RequestBody CustomerRequest request) {
-        return CustomerResponse.from(customerService.register(request.name(), request.phone()));
+        return CustomerResponse.from(customerService.register(request.name(), request.phone(), request.password()));
     }
 
     @GetMapping("/{id}/orders")

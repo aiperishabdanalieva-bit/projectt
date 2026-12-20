@@ -7,6 +7,8 @@ public class Customer {
     private Long id;
     private String name;
     private String phone;
+    /** Salted PBKDF2 hash of the password (see PasswordHasher). Never the password itself. */
+    private String passwordHash;
     private LocalDateTime createdAt;
 
     public Customer(String name, String phone) {
@@ -24,6 +26,20 @@ public class Customer {
     public String getName() { return name; }
     public String getPhone() { return phone; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public String getPasswordHash() { return passwordHash; }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    /**
+     * Checks a new password before it is hashed: 6..64 characters, not only spaces.
+     */
+    public static void validatePassword(String password) {
+        if (password == null || password.isBlank() || password.length() < 6 || password.length() > 64) {
+            throw new IllegalArgumentException("Password must be 6 to 64 characters long");
+        }
+    }
 
     /** Human-friendly customer number shown in the UI, e.g. CUST-3. */
     public String getCode() {

@@ -5,6 +5,7 @@ import com.example.projectt.exception.StoreException;
 import com.example.projectt.model.Customer;
 import com.example.projectt.service.CustomerService;
 import com.example.projectt.service.OrderService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,16 +34,17 @@ public class AccountController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam String idOrPhone, @RequestParam(required = false) String next,
-                        HttpSession session, Model model, RedirectAttributes ra) {
+    public String login(@RequestParam String login, @RequestParam String password,
+                        @RequestParam(required = false) String next,
+                        HttpServletRequest request, Model model, RedirectAttributes ra) {
         try {
-            Customer customer = customerService.login(idOrPhone);
-            session.setAttribute(SessionKeys.CUSTOMER_ID, customer.getId());
+            Customer customer = customerService.login(login, password);
+            signIn(request, customer);
             ra.addFlashAttribute("success", "Welcome back, " + customer.getName() + "!");
             return "redirect:" + (CartController.isLocalPath(next) ? next : "/");
         } catch (StoreException | IllegalArgumentException e) {
             model.addAttribute("loginError", e.getMessage());
-            model.addAttribute("idOrPhone", idOrPhone);
+            model.addAttribute("login", login);
             model.addAttribute("next", next);
             return "login";
         }
@@ -50,13 +52,17 @@ public class AccountController {
 
     @PostMapping("/register")
     public String register(@RequestParam String name, @RequestParam String phone,
+                           @RequestParam String password, @RequestParam String confirmPassword,
                            @RequestParam(required = false) String next,
-                           HttpSession session, Model model, RedirectAttributes ra) {
+                           HttpServletRequest request, Model model, RedirectAttributes ra) {
         try {
-            Customer customer = customerService.register(name, phone);
-            session.setAttribute(SessionKeys.CUSTOMER_ID, customer.getId());
-            ra.addFlashAttribute("success", "Registered! Your customer ID is " + customer.getCode()
-                    + ". You can also log in with your phone number.");
+            if (!password.equals(confirmPassword)) {
+                throw new IllegalArgumentException("Passwords do not match");
+            }
+            Customer customer = customerService.register(name, phone, password);
+            signIn(request, customer);
+            ra.addFlashAttribute("success", "Registered! Sign in next time with your phone "
+                    + customer.getPhone() + " (or " + customer.getCode() + ") and your password.");
             return "redirect:" + (CartController.isLocalPath(next) ? next : "/");
         } catch (StoreException | IllegalArgumentException e) {
             model.addAttribute("registerError", e.getMessage());
@@ -65,6 +71,13 @@ public class AccountController {
             model.addAttribute("next", next);
             return "login";
         }
+    }
+
+    /** New session id after login, so an old (possibly stolen) session id becomes useless. */
+    private void signIn(HttpServletRequest request, Customer customer) {
+        request.getSession(true);
+        request.changeSessionId();
+        request.getSession().setAttribute(SessionKeys.CUSTOMER_ID, customer.getId());
     }
 
     @PostMapping("/logout")

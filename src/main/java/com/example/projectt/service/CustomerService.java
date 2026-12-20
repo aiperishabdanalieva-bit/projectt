@@ -2,48 +2,63 @@ package com.example.projectt.service;
 
 import com.example.projectt.exception.CustomerNotFoundException;
 import com.example.projectt.exception.DuplicateCustomerException;
+import com.example.projectt.exception.InvalidCredentialsException;
 import com.example.projectt.model.Customer;
 import com.example.projectt.repository.CustomerRepository;
+import com.example.projectt.security.PasswordHasher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository repository;
+    private final PasswordHasher passwordHasher;
 
-    public CustomerService(CustomerRepository repository) {
+    public CustomerService(CustomerRepository repository, PasswordHasher passwordHasher) {
         this.repository = repository;
+        this.passwordHasher = passwordHasher;
     }
 
     @Transactional
-    public Customer register(String name, String phone) {
+    public Customer register(String name, String phone, String password) {
         Customer customer = new Customer(name, phone); // validation happens in the setters
+        Customer.validatePassword(password);
         if (repository.findByPhone(customer.getPhone()).isPresent()) {
             throw new DuplicateCustomerException(customer.getPhone());
         }
+        customer.setPasswordHash(passwordHasher.hash(password));
         return repository.insert(customer);
     }
 
     /**
-     * Finds a returning customer by customer number ("CUST-3" or "3") or by phone number.
+     * Signs a customer in. The login is the phone number or the customer number ("CUST-3" or "3").
+     * Any mistake gives the same error, so it does not reveal which phones are registered.
      */
-    public Customer login(String idOrPhone) {
-        if (idOrPhone == null || idOrPhone.isBlank()) {
-            throw new IllegalArgumentException("Enter your customer ID or phone number");
+    public Customer login(String login, String password) {
+        if (login == null || login.isBlank() || password == null || password.isEmpty()) {
+            throw new IllegalArgumentException("Enter your login and password");
         }
-        String value = idOrPhone.trim();
+        Customer customer = findByLogin(login.trim()).orElseThrow(InvalidCredentialsException::new);
+        if (!passwordHasher.matches(password, customer.getPasswordHash())) {
+            throw new InvalidCredentialsException();
+        }
+        return customer;
+    }
+
+    private Optional<Customer> findByLogin(String value) {
         String upper = value.toUpperCase();
-        if (upper.matches("CUST-\\d+")) {
-            return getById(Long.parseLong(upper.substring(5)));
+        if (upper.matches("CUST-\\d{1,9}")) {
+            return repository.findById(Long.parseLong(upper.substring(5)));
         }
         if (value.matches("\\d{1,6}")) {
-            return getById(Long.parseLong(value));
+            return repository.findById(Long.parseLong(value));
         }
-        return repository.findByPhone(value).orElseThrow(() -> new CustomerNotFoundException(value));
+        return repository.findByPhone(value);
     }
 
     public Customer getById(Long id) {

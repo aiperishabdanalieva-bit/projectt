@@ -9,11 +9,14 @@
         <p class="muted small">Admin panel: products, deliveries, orders and customers.</p>
         <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
         <div class="field">
+            <label for="username">Login</label>
+            <input type="text" id="username" name="username" th:value="${username}" autocomplete="username" autofocus required>
+        </div>
+        <div class="field">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" autofocus required>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
         </div>
         <button class="btn btn-lg btn-block" type="submit">Sign in</button>
-        <p class="hint">The password is set by <code>store.admin.password</code> in application.properties.</p>
         <a class="small" th:href="@{/}">← Back to the store</a>
     </form>
 </div>
