@@ -160,6 +160,11 @@ config            interceptors for admin / customer pages
 
 ### REST API (JSON)
 
+**Access:** reading the catalog (`GET /api/products`, `GET /api/products/{id}`, `GET /api/products/brands`) is open to everyone.
+Every other `/api` request needs the manager to be signed in (sign in as `admin` on `/login`, the same session cookie is used);
+otherwise the answer is `401 {"message":"Sign in as the manager first"}`. The check is in `config/ApiAuthInterceptor`.
+Customers place and cancel their orders on the website.
+
 | Method | Path | Description |
 |---|---|---|
 | GET | `/api/products?category=&brand=&q=&minPrice=&maxPrice=&inStock=&deals=&sort=` | Search products |

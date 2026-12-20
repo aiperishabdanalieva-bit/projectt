@@ -11,12 +11,14 @@ public class WebConfig implements WebMvcConfigurer {
 
     private final AdminAuthInterceptor adminAuthInterceptor;
     private final CustomerAuthInterceptor customerAuthInterceptor;
+    private final ApiAuthInterceptor apiAuthInterceptor;
     private final ImageStorageService imageStorage;
 
     public WebConfig(AdminAuthInterceptor adminAuthInterceptor, CustomerAuthInterceptor customerAuthInterceptor,
-                     ImageStorageService imageStorage) {
+                     ApiAuthInterceptor apiAuthInterceptor, ImageStorageService imageStorage) {
         this.adminAuthInterceptor = adminAuthInterceptor;
         this.customerAuthInterceptor = customerAuthInterceptor;
+        this.apiAuthInterceptor = apiAuthInterceptor;
         this.imageStorage = imageStorage;
     }
 
@@ -33,5 +35,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/admin", "/admin/**");
         registry.addInterceptor(customerAuthInterceptor)
                 .addPathPatterns("/checkout", "/checkout/**", "/account/**");
+        registry.addInterceptor(apiAuthInterceptor)
+                .addPathPatterns("/api/**");
     }
 }
