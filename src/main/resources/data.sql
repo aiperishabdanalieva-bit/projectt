@@ -46,13 +46,8 @@ INSERT INTO televisions (product_id, diagonal_inch, panel_type) VALUES
 ('SKU-3011', 65, 'OLED')
 ON CONFLICT DO NOTHING;
 
-INSERT INTO customers (name, phone) VALUES
-('Aigerim Demo', '+996 555 111222'),
-('Timur Demo',   '+996 700 333444')
+INSERT INTO customers (name, phone, password) VALUES
+('Aigerim Demo', '+996 555 111222', 'demo123'),
+('Timur Demo',   '+996 700 333444', 'demo123')
 ON CONFLICT DO NOTHING;
 
--- Demo password for both demo customers: demo123 (stored only as a PBKDF2 hash)
-UPDATE customers SET password_hash = 'pbkdf2$120000$gvgF/02LyZu1SXh9N07A4w==$zswM85Q8XnFoKGU7Te0Xu1/d/tdZDvK11Zng5l8w8YU='
-WHERE phone = '+996 555 111222' AND password_hash IS NULL;
-UPDATE customers SET password_hash = 'pbkdf2$120000$yO6RQMU+2zoBZxPZt/fFow==$CzmVy09i0NF9WnvxPdIoV48VXEKdwH86iUsg+zyaZiw='
-WHERE phone = '+996 700 333444' AND password_hash IS NULL;

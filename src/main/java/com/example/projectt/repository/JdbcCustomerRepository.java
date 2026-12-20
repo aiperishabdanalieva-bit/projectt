@@ -23,7 +23,10 @@ public class JdbcCustomerRepository implements CustomerRepository {
         Timestamp created = rs.getTimestamp("created_at");
         Customer c = new Customer(rs.getLong("id"), rs.getString("name"), rs.getString("phone"),
                 created == null ? null : created.toLocalDateTime());
-        c.setPasswordHash(rs.getString("password_hash"));
+        String password = rs.getString("password");
+        if (password != null) {
+            c.setPassword(password);
+        }
         return c;
     };
 
@@ -52,10 +55,10 @@ public class JdbcCustomerRepository implements CustomerRepository {
         KeyHolder keys = new GeneratedKeyHolder();
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO customers (name, phone, password_hash, created_at) VALUES (?,?,?,?)", new String[]{"id"});
+                    "INSERT INTO customers (name, phone, password, created_at) VALUES (?,?,?,?)", new String[]{"id"});
             ps.setString(1, customer.getName());
             ps.setString(2, customer.getPhone());
-            ps.setString(3, customer.getPasswordHash());
+            ps.setString(3, customer.getPassword());
             ps.setTimestamp(4, Timestamp.valueOf(now));
             return ps;
         }, keys);

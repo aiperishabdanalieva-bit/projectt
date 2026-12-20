@@ -5,7 +5,6 @@ import com.example.projectt.exception.DuplicateCustomerException;
 import com.example.projectt.exception.InvalidCredentialsException;
 import com.example.projectt.model.Customer;
 import com.example.projectt.repository.CustomerRepository;
-import com.example.projectt.security.PasswordHasher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,34 +16,31 @@ import java.util.Optional;
 public class CustomerService {
 
     private final CustomerRepository repository;
-    private final PasswordHasher passwordHasher;
 
-    public CustomerService(CustomerRepository repository, PasswordHasher passwordHasher) {
+    public CustomerService(CustomerRepository repository) {
         this.repository = repository;
-        this.passwordHasher = passwordHasher;
     }
 
     @Transactional
     public Customer register(String name, String phone, String password) {
         Customer customer = new Customer(name, phone); // validation happens in the setters
-        Customer.validatePassword(password);
+        customer.setPassword(password);
         if (repository.findByPhone(customer.getPhone()).isPresent()) {
             throw new DuplicateCustomerException(customer.getPhone());
         }
-        customer.setPasswordHash(passwordHasher.hash(password));
         return repository.insert(customer);
     }
 
     /**
      * Signs a customer in. The login is the phone number or the customer number ("CUST-3" or "3").
-     * Any mistake gives the same error, so it does not reveal which phones are registered.
+     * Wrong login and wrong password give the same error.
      */
     public Customer login(String login, String password) {
         if (login == null || login.isBlank() || password == null || password.isEmpty()) {
             throw new IllegalArgumentException("Enter your login and password");
         }
         Customer customer = findByLogin(login.trim()).orElseThrow(InvalidCredentialsException::new);
-        if (!passwordHasher.matches(password, customer.getPasswordHash())) {
+        if (!password.equals(customer.getPassword())) {
             throw new InvalidCredentialsException();
         }
         return customer;

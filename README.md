@@ -51,9 +51,8 @@ Demo customers: `+996 555 111222` (CUST-1) and `+996 700 333444` (CUST-2), passw
 ### Logins and passwords
 
 * **Customers** register with name, phone and password (6–64 characters) and sign in with their phone (or customer ID) and password.
-  Passwords are stored only as salted **PBKDF2-HMAC-SHA256** hashes (`PasswordHasher`, column `customers.password_hash`), never as plain text.
-  A wrong phone and a wrong password give the same message, so the login page does not reveal who is registered.
-  After a successful login the session id is changed.
+  The password is kept in the column `customers.password` (plain text, to keep this student project simple;
+  a real shop would store only a hash). A wrong phone and a wrong password give the same message.
 * **Manager (admin panel)** signs in at `/admin/login` with `store.admin.username` / `store.admin.password`.
   The store pages have no link to the admin panel. Change the defaults in `local.properties`
   (it is not in git), for example `store.admin.username=manager` and `store.admin.password=<long secret>`.

@@ -114,10 +114,7 @@ class StoreServiceTests {
     }
 
     @Test
-    void passwordIsStoredOnlyAsHashAndMustBeLongEnough() {
-        Customer c = newCustomer();
-        String stored = customerService.getById(c.getId()).getPasswordHash();
-        assertTrue(stored.startsWith("pbkdf2$") && !stored.contains("secret123"));
+    void passwordMustBeAtLeastSixCharacters() {
         assertThrows(IllegalArgumentException.class,
                 () -> customerService.register("Short", "+996 500 000002", "12345"));
     }
