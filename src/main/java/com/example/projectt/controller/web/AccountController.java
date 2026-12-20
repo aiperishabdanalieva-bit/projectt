@@ -3,6 +3,7 @@ package com.example.projectt.controller.web;
 import com.example.projectt.config.SessionKeys;
 import com.example.projectt.exception.StoreException;
 import com.example.projectt.model.Customer;
+import com.example.projectt.service.AdminAccount;
 import com.example.projectt.service.CustomerService;
 import com.example.projectt.service.OrderService;
 import jakarta.servlet.http.HttpSession;
@@ -20,10 +21,12 @@ public class AccountController {
 
     private final CustomerService customerService;
     private final OrderService orderService;
+    private final AdminAccount adminAccount;
 
-    public AccountController(CustomerService customerService, OrderService orderService) {
+    public AccountController(CustomerService customerService, OrderService orderService, AdminAccount adminAccount) {
         this.customerService = customerService;
         this.orderService = orderService;
+        this.adminAccount = adminAccount;
     }
 
     @GetMapping("/login")
@@ -36,6 +39,11 @@ public class AccountController {
     public String login(@RequestParam String login, @RequestParam String password,
                         @RequestParam(required = false) String next,
                         HttpSession session, Model model, RedirectAttributes ra) {
+        // one sign-in page for everybody: the manager goes to the admin panel, a customer to the store
+        if (adminAccount.matches(login, password)) {
+            session.setAttribute(SessionKeys.ADMIN, true);
+            return "redirect:/admin";
+        }
         try {
             Customer customer = customerService.login(login, password);
             session.setAttribute(SessionKeys.CUSTOMER_ID, customer.getId());

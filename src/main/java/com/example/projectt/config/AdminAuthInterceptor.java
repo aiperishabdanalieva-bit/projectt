@@ -16,7 +16,7 @@ public class AdminAuthInterceptor implements HandlerInterceptor {
         if (session != null && Boolean.TRUE.equals(session.getAttribute(SessionKeys.ADMIN))) {
             return true;
         }
-        response.sendRedirect(request.getContextPath() + "/admin/login");
+        response.sendRedirect(request.getContextPath() + "/login");
         return false;
     }
 }

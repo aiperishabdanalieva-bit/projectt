@@ -40,6 +40,12 @@ public class GlobalModelAdvice {
         return request.getQueryString() == null ? path : path + "?" + request.getQueryString();
     }
 
+    /** True when the manager is signed in: only then the header shows the "Admin panel" link. */
+    @ModelAttribute("isAdmin")
+    public boolean isAdmin(HttpSession session) {
+        return Boolean.TRUE.equals(session.getAttribute(SessionKeys.ADMIN));
+    }
+
     @ModelAttribute("currentCustomer")
     public Customer currentCustomer(HttpSession session) {
         Object id = session.getAttribute(SessionKeys.CUSTOMER_ID);

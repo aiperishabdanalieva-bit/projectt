@@ -43,7 +43,7 @@ Then open:
 | What | URL |
 |---|---|
 | Store (customer UI) | http://localhost:8080 |
-| Admin panel | http://localhost:8080/admin (login `admin`, password `admin123`; not linked from the store) |
+| Admin panel | Sign in on the normal sign-in page with login `admin`, password `admin123` |
 | REST API | http://localhost:8080/api/products |
 
 Demo customers: `+996 555 111222` (CUST-1) and `+996 700 333444` (CUST-2), password `demo123` for both.
@@ -53,8 +53,9 @@ Demo customers: `+996 555 111222` (CUST-1) and `+996 700 333444` (CUST-2), passw
 * **Customers** register with name, phone and password (6–64 characters) and sign in with their phone (or customer ID) and password.
   The password is kept in the column `customers.password` (plain text, to keep this student project simple;
   a real shop would store only a hash). A wrong phone and a wrong password give the same message.
-* **Manager (admin panel)** signs in at `/admin/login` with `store.admin.username` / `store.admin.password`.
-  The store pages have no link to the admin panel. Change the defaults in `local.properties`
+* **Manager (admin panel)** signs in on the same page `/login` with `store.admin.username` / `store.admin.password`
+  (class `AdminAccount`) and is taken to `/admin`. Only then the header shows an "Admin panel" link;
+  guests and customers never see it and are sent to `/login` if they open `/admin`. Change the defaults in `local.properties`
   (it is not in git), for example `store.admin.username=manager` and `store.admin.password=<long secret>`.
 
 Run the tests with `mvn test` (they use a separate in-memory database).
@@ -132,7 +133,7 @@ config            interceptors for admin / customer pages
 
 | Method | Path | Description |
 |---|---|---|
-| GET / POST | `/admin/login`, POST `/admin/logout` | Manager sign in and sign out |
+| POST | `/admin/logout` | Manager sign out (sign in is the common `/login`) |
 | GET | `/admin` | Dashboard |
 | GET | `/admin/products?category=&status=&q=&sort=` | Product list |
 | GET / POST | `/admin/products/new`, `/admin/products` | Create a product |

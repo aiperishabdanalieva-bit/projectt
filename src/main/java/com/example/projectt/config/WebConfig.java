@@ -30,8 +30,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(adminAuthInterceptor)
-                .addPathPatterns("/admin", "/admin/**")
-                .excludePathPatterns("/admin/login");
+                .addPathPatterns("/admin", "/admin/**");
         registry.addInterceptor(customerAuthInterceptor)
                 .addPathPatterns("/checkout", "/checkout/**", "/account/**");
     }
