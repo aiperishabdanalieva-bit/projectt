@@ -6,7 +6,6 @@ import com.example.projectt.model.Product;
 import com.example.projectt.model.ProductCategory;
 import com.example.projectt.model.ProductStatus;
 import com.example.projectt.service.ProductService;
-import com.example.projectt.util.PriceTagPrinter;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -61,7 +60,6 @@ public class CatalogController {
         }
         model.addAttribute("product", product);
         model.addAttribute("selectedCategory", product.getCategory());
-        model.addAttribute("priceTag", PriceTagPrinter.makeTag(product));
         model.addAttribute("related", productService.getRelated(product, 4));
         return "product";
     }

@@ -65,7 +65,7 @@
         </div>
     </div>
 
-    <section class="section tabs-2">
+    <section class="section" style="max-width:820px">
         <div>
             <h2>Specifications</h2>
             <table class="specs">
@@ -93,10 +93,6 @@
                 <tr><th>Warranty</th><td th:text="${p.warranty}"></td></tr>
                 <tr><th>Max discount</th><td th:text="${@fmt.percent(p.maxDiscount)}"></td></tr>
             </table>
-        </div>
-        <div>
-            <h2>Price tag</h2>
-            <pre class="price-tag" th:text="${priceTag}"></pre>
         </div>
     </section>
 
