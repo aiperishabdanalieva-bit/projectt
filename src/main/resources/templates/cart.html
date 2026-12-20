@@ -51,7 +51,7 @@
             <h3>Order summary</h3>
             <div class="summary-row"><span th:text="|Items (${cart.itemCount})|"></span><span th:text="${@fmt.money(cart.productsTotal)}"></span></div>
             <div class="summary-row muted"><span>Pickup from store</span><span>Free</span></div>
-            <div class="summary-row muted"><span>Home delivery</span><span th:text="|+ ${@fmt.money(cart.homeDeliveryFee)}|"></span></div>
+            <div class="summary-row muted"><span>Home delivery</span><span th:text="|from ${@fmt.money(cart.homeDeliveryFee)}|"></span></div>
             <div class="summary-row summary-total"><span>Total</span><span th:text="${@fmt.money(cart.productsTotal)}"></span></div>
             <a class="btn btn-lg btn-block mt" th:href="@{/checkout}" th:if="${cart.allAvailable}">Proceed to checkout</a>
             <button class="btn btn-lg btn-block mt" disabled th:unless="${cart.allAvailable}">Fix the cart first</button>

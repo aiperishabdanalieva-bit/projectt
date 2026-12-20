@@ -55,7 +55,7 @@
                     <td th:text="${p.category.title}"></td>
                     <td class="nowrap" th:text="${@fmt.money(p.price)}"></td>
                     <td th:text="${p.discountPercent > 0} ? ${@fmt.percent(p.discountPercent)} : '—'"></td>
-                    <td class="nowrap"><b th:text="${@fmt.money(p.calculateTotalCost())}"></b></td>
+                    <td class="nowrap"><b th:text="${@fmt.money(p.getDiscountedPrice())}"></b></td>
                     <td th:classappend="${p.quantity <= 3} ? 'stock-low'" th:text="${p.quantity}"></td>
                     <td><span class="badge" th:classappend="|st-${@fmt.css(p.status)}|" th:text="${@fmt.label(p.status)}"></span></td>
                     <td><a class="btn btn-outline btn-sm" th:href="@{/admin/products/{id}/edit(id=${p.id})}">Manage</a></td>

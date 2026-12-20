@@ -27,12 +27,22 @@
                     </label>
                     <label class="option-card">
                         <input type="radio" th:field="*{deliveryOption}" value="HOME_DELIVERY">
-                        <span><b>Home delivery</b><span th:text="|${@fmt.money(cart.homeDeliveryFee)} for this order|"></span></span>
+                        <span><b>Home delivery</b><span>Anywhere in Kyrgyzstan · <span id="home-fee" th:text="|from ${@fmt.money(cart.homeDeliveryFee)}|"></span></span></span>
                     </label>
                 </div>
-                <div class="field mt" id="address-field">
-                    <label for="deliveryAddress">Delivery address</label>
-                    <input type="text" th:field="*{deliveryAddress}" placeholder="City, street, house, apartment">
+                <div id="address-field">
+                    <div class="field mt">
+                        <label for="region">Region</label>
+                        <select th:field="*{region}">
+                            <option th:each="r : ${regions}" th:value="${r.name()}" th:attr="data-coef=${r.coefficient}"
+                                    th:text="|${r.label}  ·  delivery ${@fmt.money(T(java.lang.Math).round(cart.homeDeliveryFee * r.coefficient * 100) / 100.0)}|"></option>
+                        </select>
+                        <span class="hint">The delivery price depends on the distance from our warehouse in Bishkek.</span>
+                    </div>
+                    <div class="field">
+                        <label for="deliveryAddress">Address</label>
+                        <input type="text" th:field="*{deliveryAddress}" placeholder="City or village, street, house, apartment">
+                    </div>
                 </div>
             </div>
 

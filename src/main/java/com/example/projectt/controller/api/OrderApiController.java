@@ -40,7 +40,7 @@ public class OrderApiController {
     @ResponseStatus(HttpStatus.CREATED)
     public OrderResponse create(@RequestBody OrderRequest r) {
         return OrderResponse.from(orderService.createOrder(r.customerId(), r.items(), r.deliveryOption(),
-                r.deliveryAddress(), r.cardNumber(), r.cardHolder(), r.expiryDate()));
+                r.region(), r.deliveryAddress(), r.cardNumber(), r.cardHolder(), r.expiryDate()));
     }
 
     @GetMapping("/queue")

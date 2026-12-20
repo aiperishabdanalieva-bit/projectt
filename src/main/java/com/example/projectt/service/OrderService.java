@@ -6,6 +6,7 @@ import com.example.projectt.exception.OrderNotFoundException;
 import com.example.projectt.model.CardPayment;
 import com.example.projectt.model.Customer;
 import com.example.projectt.model.DeliveryOption;
+import com.example.projectt.model.DeliveryRegion;
 import com.example.projectt.model.Order;
 import com.example.projectt.model.OrderItem;
 import com.example.projectt.model.OrderStatus;
@@ -45,7 +46,8 @@ public class OrderService {
 
     @Transactional
     public Order createOrder(Long customerId, Map<String, Integer> wantedById, DeliveryOption deliveryOption,
-                             String deliveryAddress, String cardNumber, String cardHolder, String expiryDate) {
+                             DeliveryRegion region, String deliveryAddress,
+                             String cardNumber, String cardHolder, String expiryDate) {
         Customer customer = customerService.getById(customerId);
         if (wantedById == null || wantedById.isEmpty()) {
             throw new BusinessRuleException("Your cart is empty");
@@ -54,6 +56,9 @@ public class OrderService {
             deliveryOption = DeliveryOption.PICKUP;
         }
         boolean homeDelivery = deliveryOption == DeliveryOption.HOME_DELIVERY;
+        if (homeDelivery && region == null) {
+            throw new IllegalArgumentException("Choose the region for home delivery");
+        }
         if (homeDelivery && (deliveryAddress == null || deliveryAddress.isBlank())) {
             throw new IllegalArgumentException("Delivery address is required for home delivery");
         }
@@ -80,10 +85,13 @@ public class OrderService {
         double shippingFee = 0.0;
         for (Map.Entry<Product, Integer> e : wanted.entrySet()) {
             Product p = e.getKey();
-            items.add(new OrderItem(p, e.getValue(), p.calculateTotalCost()));
+            items.add(new OrderItem(p, e.getValue(), p.getDiscountedPrice())); // shipping is added once, below
             if (homeDelivery) {
                 shippingFee += p.calculateShippingCost() * e.getValue();
             }
+        }
+        if (homeDelivery) {
+            shippingFee = shippingFee * region.getCoefficient(); // far regions cost more
         }
         double productsTotal = items.stream().mapToDouble(OrderItem::getLineTotal).sum();
         double grandTotal = Math.round((productsTotal + shippingFee) * 100.0) / 100.0;
@@ -104,7 +112,8 @@ public class OrderService {
             productRepository.update(p);
         }
 
-        Order order = Order.place(customer, items, deliveryOption, homeDelivery ? deliveryAddress : "",
+        String address = homeDelivery ? region.getLabel() + ", " + deliveryAddress.trim() : "";
+        Order order = Order.place(customer, items, deliveryOption, address,
                 Math.round(shippingFee * 100.0) / 100.0, payment);
         return orderRepository.insert(order);
     }

@@ -181,7 +181,7 @@ public class AdminProductController {
     public String discount(@PathVariable String id, @RequestParam double percent, RedirectAttributes ra) {
         return action(ra, id, () -> {
             Product p = productService.applyDiscount(id, percent);
-            return "Discount " + percent + "% applied. New price: $" + p.calculateTotalCost();
+            return "Discount " + percent + "% applied. New price: $" + p.getDiscountedPrice();
         });
     }
 

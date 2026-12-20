@@ -3,6 +3,7 @@ package com.example.projectt.controller.web;
 import com.example.projectt.config.SessionKeys;
 import com.example.projectt.exception.StoreException;
 import com.example.projectt.model.DeliveryOption;
+import com.example.projectt.model.DeliveryRegion;
 import com.example.projectt.model.Order;
 import com.example.projectt.service.Cart;
 import com.example.projectt.service.CartService;
@@ -43,7 +44,7 @@ public class CheckoutController {
         Long customerId = (Long) session.getAttribute(SessionKeys.CUSTOMER_ID);
         try {
             Order order = orderService.createOrder(customerId, cart.getItems(), form.getDeliveryOption(),
-                    form.getDeliveryAddress(), form.getCardNumber(), form.getCardHolder(), form.getExpiryDate());
+                    form.getRegion(), form.getDeliveryAddress(), form.getCardNumber(), form.getCardHolder(), form.getExpiryDate());
             cart.clear();
             return "redirect:/account/orders/" + order.getId() + "?placed";
         } catch (StoreException | IllegalArgumentException e) {
@@ -56,6 +57,7 @@ public class CheckoutController {
     private String show(Model model) {
         model.addAttribute("cart", cartService.view(cart));
         model.addAttribute("deliveryOptions", DeliveryOption.values());
+        model.addAttribute("regions", DeliveryRegion.values());
         return "checkout";
     }
 }

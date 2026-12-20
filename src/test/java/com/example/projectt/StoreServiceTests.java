@@ -7,6 +7,7 @@ import com.example.projectt.exception.InvalidCredentialsException;
 import com.example.projectt.exception.InvalidOrderStateException;
 import com.example.projectt.model.Customer;
 import com.example.projectt.model.DeliveryOption;
+import com.example.projectt.model.DeliveryRegion;
 import com.example.projectt.model.Order;
 import com.example.projectt.model.OrderStatus;
 import com.example.projectt.model.ProductStatus;
@@ -46,7 +47,7 @@ class StoreServiceTests {
         int before = productService.getById("SKU-1003").getQuantity();
 
         Order order = orderService.createOrder(c.getId(), Map.of("SKU-1003", 2), DeliveryOption.HOME_DELIVERY,
-                "Bishkek", CARD, "Test", "12/30");
+                DeliveryRegion.BISHKEK, "Chui ave 1", CARD, "Test", "12/30");
 
         assertEquals(OrderStatus.PAID_WAITING_APPROVAL, order.getStatus());
         assertEquals(before - 2, productService.getById("SKU-1003").getQuantity());
@@ -59,7 +60,7 @@ class StoreServiceTests {
         Customer c = newCustomer();
         int qty = productService.getById("SKU-2002").getQuantity();
         Order order = orderService.createOrder(c.getId(), Map.of("SKU-2002", qty), DeliveryOption.PICKUP,
-                null, CARD, "Test", "12/30");
+                null, null, CARD, "Test", "12/30");
         assertEquals(ProductStatus.OUT_OF_STOCK, productService.getById("SKU-2002").getStatus());
 
         orderService.rejectOrder(order.getId());
@@ -73,20 +74,20 @@ class StoreServiceTests {
     void cannotBuyMoreThanInStockOrProductsNotOnSale() {
         Customer c = newCustomer();
         assertThrows(InsufficientStockException.class, () -> orderService.createOrder(c.getId(),
-                Map.of("SKU-2002", 999), DeliveryOption.PICKUP, null, CARD, "Test", "12/30"));
+                Map.of("SKU-2002", 999), DeliveryOption.PICKUP, null, null, CARD, "Test", "12/30"));
         assertThrows(InsufficientStockException.class, () -> orderService.createOrder(c.getId(),
-                Map.of("SKU-1004", 1), DeliveryOption.PICKUP, null, CARD, "Test", "12/30")); // ACCEPTANCE
+                Map.of("SKU-1004", 1), DeliveryOption.PICKUP, null, null, CARD, "Test", "12/30")); // ACCEPTANCE
     }
 
     @Test
     void invalidCardOrMissingAddressIsRejected() {
         Customer c = newCustomer();
         assertThrows(IllegalArgumentException.class, () -> orderService.createOrder(c.getId(),
-                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, "1234", "Test", "12/30"));
+                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, null, "1234", "Test", "12/30"));
         assertThrows(BusinessRuleException.class, () -> orderService.createOrder(c.getId(),
-                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, CARD, "Test", "01/20")); // expired
+                Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, null, CARD, "Test", "01/20")); // expired
         assertThrows(IllegalArgumentException.class, () -> orderService.createOrder(c.getId(),
-                Map.of("SKU-1001", 1), DeliveryOption.HOME_DELIVERY, " ", CARD, "Test", "12/30"));
+                Map.of("SKU-1001", 1), DeliveryOption.HOME_DELIVERY, DeliveryRegion.OSH, " ", CARD, "Test", "12/30"));
     }
 
     @Test
@@ -98,7 +99,7 @@ class StoreServiceTests {
     @Test
     void orderedProductCannotBeDeleted() {
         Customer c = newCustomer();
-        orderService.createOrder(c.getId(), Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, CARD, "Test", "12/30");
+        orderService.createOrder(c.getId(), Map.of("SKU-1001", 1), DeliveryOption.PICKUP, null, null, CARD, "Test", "12/30");
         assertThrows(BusinessRuleException.class, () -> productService.removeProduct("SKU-1001"));
     }
 
@@ -122,6 +123,30 @@ class StoreServiceTests {
     @Test
     void demoCustomerCanLogInWithDemoPassword() {
         assertEquals("Aigerim Demo", customerService.login("+996 555 111222", "demo123").getName());
+    }
+
+    @Test
+    void deliveryToFarRegionCostsMore() {
+        Customer c = newCustomer();
+        // ThinkPad: base shipping $10 per laptop (Laptop.calculateShippingCost), Osh region x1.8
+        Order osh = orderService.createOrder(c.getId(), Map.of("SKU-2001", 1), DeliveryOption.HOME_DELIVERY,
+                DeliveryRegion.OSH, "Lenin st 5", CARD, "Test", "12/30");
+        assertEquals(18.0, osh.getShippingFee());
+        assertEquals("Osh region, Lenin st 5", osh.getDeliveryAddress());
+        assertThrows(IllegalArgumentException.class, () -> orderService.createOrder(c.getId(),
+                Map.of("SKU-2001", 1), DeliveryOption.HOME_DELIVERY, null, "Lenin st 5", CARD, "Test", "12/30"));
+    }
+
+    @Test
+    void televisionShippingIsChargedOnlyOnce() {
+        Customer c = newCustomer();
+        // Q60C: $650 - 20% = $520; 43" TV ships for $15 in Bishkek
+        Order pickup = orderService.createOrder(c.getId(), Map.of("SKU-3003", 1), DeliveryOption.PICKUP,
+                null, null, CARD, "Test", "12/30");
+        assertEquals(520.0, pickup.getGrandTotal());
+        Order home = orderService.createOrder(c.getId(), Map.of("SKU-3003", 1), DeliveryOption.HOME_DELIVERY,
+                DeliveryRegion.BISHKEK, "Chui ave 1", CARD, "Test", "12/30");
+        assertEquals(535.0, home.getGrandTotal());
     }
 
     @Test

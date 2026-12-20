@@ -1,9 +1,11 @@
 package com.example.projectt.controller.web;
 
 import com.example.projectt.model.DeliveryOption;
+import com.example.projectt.model.DeliveryRegion;
 
 public class CheckoutForm {
     private DeliveryOption deliveryOption = DeliveryOption.PICKUP;
+    private DeliveryRegion region = DeliveryRegion.BISHKEK;
     private String deliveryAddress;
     private String cardNumber;
     private String cardHolder;
@@ -11,6 +13,8 @@ public class CheckoutForm {
 
     public DeliveryOption getDeliveryOption() { return deliveryOption; }
     public void setDeliveryOption(DeliveryOption deliveryOption) { this.deliveryOption = deliveryOption; }
+    public DeliveryRegion getRegion() { return region; }
+    public void setRegion(DeliveryRegion region) { this.region = region; }
     public String getDeliveryAddress() { return deliveryAddress; }
     public void setDeliveryAddress(String deliveryAddress) { this.deliveryAddress = deliveryAddress; }
     public String getCardNumber() { return cardNumber; }

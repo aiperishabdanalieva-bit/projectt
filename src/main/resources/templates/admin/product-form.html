@@ -113,7 +113,7 @@
             <div th:if="${editing}" th:with="p=${product}">
                 <div class="panel" style="text-align:center">
                     <th:block th:replace="~{fragments/layout :: art(${p}, 150)}"></th:block>
-                    <div class="price mt" th:text="${@fmt.money(p.calculateTotalCost())}"></div>
+                    <div class="price mt" th:text="${@fmt.money(p.getDiscountedPrice())}"></div>
                     <span class="badge" th:classappend="|st-${@fmt.css(p.status)}|" th:text="${@fmt.label(p.status)}"></span>
                     <span class="badge" th:text="|${p.quantity} pcs|"></span>
                 </div>

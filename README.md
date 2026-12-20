@@ -68,6 +68,16 @@ Run the tests with `mvn test` (they use a separate in-memory database).
 * **H2** (optional, no installation): `mvn spring-boot:run -Dspring-boot.run.profiles=h2` keeps data in `./data` (`application-h2.properties`).
 * **Tests** (`mvn test`) use their own in-memory H2 database and never touch PostgreSQL.
 
+### Delivery
+
+* **Pickup** from the store is free.
+* **Home delivery** anywhere in Kyrgyzstan: the customer chooses a region (enum `DeliveryRegion`).
+  `shipping = sum of calculateShippingCost() of the products x region coefficient`
+  (phone $5, laptop $10, TV $15/25/40 by diagonal; Bishkek x1.0, Chui x1.2, Issyk-Kul x1.5, Talas x1.6,
+  Naryn x1.7, Osh city x1.6, Osh region x1.8, Jalal-Abad x1.8, Batken x2.0).
+  The region is saved at the start of the delivery address, e.g. `Osh region, Lenin st 5`.
+* Product prices on the site are the prices after discount without delivery; delivery is added once, at checkout.
+
 ### Product photos
 
 In the admin panel (Add product / Edit product) choose a JPG, PNG, WebP or GIF file up to 5 MB.
@@ -178,7 +188,8 @@ POST /api/orders
   "customerId": 1,
   "items": { "SKU-1001": 1, "SKU-3003": 1 },
   "deliveryOption": "HOME_DELIVERY",
-  "deliveryAddress": "Bishkek, Chui ave 1",
+  "region": "BISHKEK",
+  "deliveryAddress": "Chui ave 1",
   "cardNumber": "4111 1111 1111 1111",
   "cardHolder": "Aigerim Demo",
   "expiryDate": "12/29"

@@ -32,10 +32,8 @@
 
             <div class="buy-box">
                 <span class="price-old" th:if="${p.discountPercent > 0}" th:text="|${@fmt.money(p.price)}|"></span>
-                <div class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.calculateTotalCost())}">$0</div>
+                <div class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.getDiscountedPrice())}">$0</div>
                 <div class="save" th:if="${p.discountPercent > 0}" th:text="|You save ${@fmt.money(p.price - p.discountedPrice)} (${@fmt.percent(p.discountPercent)})|"></div>
-                <div class="small muted" th:if="${p.category.name() == 'TELEVISION'}"
-                     th:text="|Includes freight delivery ${@fmt.money(p.calculateShippingCost())}|"></div>
 
                 <form th:if="${p.available}" method="post" th:action="@{/cart/add}" class="buy-row">
                     <input type="hidden" name="productId" th:value="${p.id}">
@@ -56,7 +54,7 @@
 
                 <ul class="info-list">
                     <li><span class="ico">🚚</span><span><b>Home delivery</b> · <span th:text="${p.shippingDetails}"></span>
-                        <span class="muted" th:text="|(${@fmt.money(p.calculateShippingCost())} per item)|"></span>
+                        <span class="muted" th:text="|(${@fmt.money(p.calculateShippingCost())} per item in Bishkek, more for other regions)|"></span>
                         <span th:if="${p.expressDeliveryAvailable}" class="badge st-in-stock">Express available</span></span></li>
                     <li><span class="ico">🏬</span><span><b>Pickup from store</b> · free</span></li>
                     <li><span class="ico">🛡️</span><span><b>Warranty</b> · <span th:text="${p.warranty}"></span></span></li>

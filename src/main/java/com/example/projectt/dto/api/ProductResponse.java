@@ -31,7 +31,7 @@ public record ProductResponse(String id, String category, String name, String br
             attrs.put("wallMountCost", t.getWallMountCost());
         }
         return new ProductResponse(p.getId(), p.getCategory().name(), p.getName(), p.getBrand(), p.getPrice(),
-                p.getDiscountPercent(), p.calculateTotalCost(), p.getStatus().name(), p.getQuantity(),
+                p.getDiscountPercent(), p.getDiscountedPrice(), p.getStatus().name(), p.getQuantity(),
                 p.getReleaseDate(), p.getKeySpecs(), p.getWarranty().getMonths(), p.getMaxDiscount(),
                 p.calculateShippingCost(), p.getDescription(), p.getImageUrl(), attrs);
     }

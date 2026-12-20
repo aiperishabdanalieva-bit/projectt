@@ -71,10 +71,10 @@ public class ProductService {
                     || p.getKeySpecs().toLowerCase().contains(q)));
         }
         if (f.minPrice() != null) {
-            result.removeIf(p -> p.calculateTotalCost() < f.minPrice());
+            result.removeIf(p -> p.getDiscountedPrice() < f.minPrice());
         }
         if (f.maxPrice() != null) {
-            result.removeIf(p -> p.calculateTotalCost() > f.maxPrice());
+            result.removeIf(p -> p.getDiscountedPrice() > f.maxPrice());
         }
         if (f.inStockOnly()) {
             result.removeIf(p -> !p.isAvailable());
@@ -147,8 +147,8 @@ public class ProductService {
             key = "id";
         }
         switch (key) {
-            case "price_asc" -> list.sort(Comparator.comparingDouble(Product::calculateTotalCost));
-            case "price_desc" -> list.sort(Comparator.comparingDouble(Product::calculateTotalCost).reversed());
+            case "price_asc" -> list.sort(Comparator.comparingDouble(Product::getDiscountedPrice));
+            case "price_desc" -> list.sort(Comparator.comparingDouble(Product::getDiscountedPrice).reversed());
             case "name" -> list.sort(Comparator.comparing(Product::getName, String.CASE_INSENSITIVE_ORDER));
             case "newest" -> list.sort(Comparator.comparing(Product::getReleaseDate).reversed());
             case "discount" -> list.sort(Comparator.comparingDouble(Product::getDiscountPercent).reversed());

@@ -48,15 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const money = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
         const addressField = document.getElementById('address-field');
         const address = document.getElementById('deliveryAddress');
+        const region = document.getElementById('region');
 
         const updateDelivery = () => {
             const home = checkout.querySelector('input[name="deliveryOption"]:checked')?.value === 'HOME_DELIVERY';
             addressField.classList.toggle('hidden', !home);
             address.required = home;
-            document.getElementById('sum-shipping').textContent = home ? money(shipping) : 'Free';
-            document.getElementById('sum-total').textContent = money(products + (home ? shipping : 0));
+            // same formula as OrderService: shipping of the products x coefficient of the region
+            const coef = Number(region.selectedOptions[0]?.dataset.coef || 1);
+            const fee = Math.round(shipping * coef * 100) / 100;
+            document.getElementById('sum-shipping').textContent = home ? money(fee) : 'Free';
+            document.getElementById('sum-total').textContent = money(products + (home ? fee : 0));
         };
         checkout.querySelectorAll('input[name="deliveryOption"]').forEach(r => r.addEventListener('change', updateDelivery));
+        region.addEventListener('change', updateDelivery);
         updateDelivery();
 
         const number = document.getElementById('cardNumber');

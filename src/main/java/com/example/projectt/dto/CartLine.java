@@ -5,7 +5,7 @@ import com.example.projectt.model.Product;
 public record CartLine(Product product, int quantity) {
 
     public double unitPrice() {
-        return product.calculateTotalCost();
+        return product.getDiscountedPrice();
     }
 
     public double lineTotal() {

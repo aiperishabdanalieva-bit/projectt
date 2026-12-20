@@ -155,7 +155,7 @@
         <div class="card-bottom">
             <div>
                 <span class="price-old" th:if="${p.discountPercent > 0}" th:text="${@fmt.money(p.price)}"></span>
-                <span class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.calculateTotalCost())}">$0</span>
+                <span class="price" th:classappend="${p.discountPercent > 0} ? 'sale'" th:text="${@fmt.money(p.getDiscountedPrice())}">$0</span>
                 <div class="stock-note">
                     <span class="stock-ok" th:if="${p.available and p.quantity > 3}">● In stock</span>
                     <span class="stock-low" th:if="${p.available and p.quantity <= 3}" th:text="|● Only ${p.quantity} left|"></span>
